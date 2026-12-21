@@ -1295,7 +1295,13 @@
     if(!picked.length){ alert('请先选择答案'); return; }
     var chosenOriginal = picked.map(function(d){ var idx=LETTERS.indexOf(d); return cur.order[idx]; });
     var ok = norm(chosenOriginal.join(''))===norm(q.answer);
-    cur.results[cur.pos]={id:q.qid||q.id, ok:ok, chosen:chosenOriginal.join(''), answer:q.answer};
+    // 展示用「界面字母+选项内容」：选项每次打乱，原始字母与界面字母对不上，直接用原始字母会让用户以为选错
+    var chosenDisplay = picked.slice().sort().join('');
+    var answerDisplay = q.answer.split('').map(function(k){ return LETTERS[cur.order.indexOf(k)]; }).join('');
+    var chosenText = picked.slice().sort().map(function(d){ return q.options[cur.order[LETTERS.indexOf(d)]]; }).join('、');
+    var answerText = q.answer.split('').map(function(k){ return q.options[k]; }).join('、');
+    cur.results[cur.pos]={id:q.qid||q.id, ok:ok, chosen:chosenOriginal.join(''), answer:q.answer,
+      chosenDisplay:chosenDisplay, answerDisplay:answerDisplay, chosenText:chosenText, answerText:answerText};
 
     var els=$('qOpts').children;
     for(var i=0;i<els.length;i++){
@@ -1308,7 +1314,7 @@
     var box=document.createElement('div'); box.className='feedback '+(ok?'ok':'no');
     var b=document.createElement('b'); b.textContent= ok?'✓ 答对了':'✗ 答错了'; box.appendChild(b);
     var p=document.createElement('div'); p.style.marginTop='4px';
-    p.textContent='你的答案：'+chosenOriginal.join('')+'　｜　标准答案：'+q.answer+'　｜　知识点 '+q.chapter+' '+(MOD[q.chapter.charAt(0)]||'');
+    p.textContent='你的答案：'+chosenDisplay+' '+chosenText+'　｜　标准答案：'+answerDisplay+' '+answerText+'　｜　知识点 '+q.chapter+' '+(MOD[q.chapter.charAt(0)]||'');
     box.appendChild(p); fb.appendChild(box);
 
     // 判定不变：进度/错题库交给 App.Sync 统一落库与异步推送；限定 ID 由 onAnswer 内部统一生成
@@ -1345,7 +1351,7 @@
         var q=byId(r.id); if(!q) return;
         var row=document.createElement('div'); row.className='review-row';
         var s1=document.createElement('div'); s1.textContent='【'+q.id+'】'+q.question; row.appendChild(s1);
-        var s2=document.createElement('div'); s2.className='hint'; s2.textContent='你的答案 '+r.chosen+'　正确 '+r.answer+'　知识点 '+q.chapter; row.appendChild(s2);
+        var s2=document.createElement('div'); s2.className='hint'; s2.textContent='你的答案 '+(r.chosenDisplay||r.chosen)+' '+(r.chosenText||'')+'　正确 '+(r.answerDisplay||r.answer)+' '+(r.answerText||'')+'　知识点 '+q.chapter; row.appendChild(s2);
         rl.appendChild(row);
       });
     }
