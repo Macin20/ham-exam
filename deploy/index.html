@@ -6,166 +6,202 @@
 <title>业余无线电操作证书备考工作台 · 在线刷题</title>
 <style>
   :root{
-    --bg:#f5f7fa; --card:#ffffff; --ink:#16283f; --sub:#5b6b7f; --line:#e3e9f0;
-    --navy:#12365b; --accent:#b45309; --accent-soft:#fff5e8; --ok:#137a4b; --bad:#b42318;
-    --shadow:0 1px 2px rgba(16,40,70,.06),0 8px 24px rgba(16,40,70,.05);
+    --bg:#f2f2f7; --card:#ffffff; --ink:#1c1c1e; --sub:#6e6e73; --line:#e5e5ea;
+    --fill:#f2f2f7; --blue:#007aff; --green:#34c759; --red:#ff3b30; --orange:#ff9500;
+    --navy:#1c1c1e; --accent:#ff9500; --accent-soft:rgba(255,149,0,.12);
+    --ok:#248a3d; --bad:#c0392b;
+    --shade:rgba(0,0,0,.05); --shadow:0 1px 3px var(--shade),0 8px 24px var(--shade);
   }
-  *{box-sizing:border-box}
+  @media(prefers-color-scheme:dark){
+    :root{
+      --bg:#000000; --card:#1c1c1e; --ink:#f2f2f7; --sub:#98989f; --line:#38383a;
+      --fill:#2c2c2e; --blue:#0a84ff; --green:#30d158; --red:#ff453a; --orange:#ff9f0a;
+      --navy:#f2f2f7; --accent:#ff9f0a; --accent-soft:rgba(255,159,10,.14);
+      --ok:#30d158; --bad:#ff453a; --shade:rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
   body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    font-size:15px;line-height:1.6}
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
   img{max-width:100%;height:auto}
-  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
-  header.top{background:linear-gradient(135deg,#12365b,#1d5080);color:#fff;border-radius:16px;
-    padding:24px 24px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  button,input,select,textarea{font-family:inherit}
+  .wrap{max-width:960px;margin:0 auto;padding:20px 16px calc(60px + env(safe-area-inset-bottom))}
+  header.top{background:linear-gradient(135deg,#0a84ff,#0056cc);color:#fff;border-radius:20px;
+    padding:22px 22px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
   header.top:after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;
-    border:2px solid rgba(255,255,255,.14);border-radius:50%;box-shadow:0 0 0 26px rgba(255,255,255,.05),0 0 0 52px rgba(255,255,255,.04)}
-  .kicker{font-size:12px;letter-spacing:2px;opacity:.8;text-transform:uppercase}
-  h1{margin:6px 0 4px;font-size:24px;line-height:1.3}
-  .subtitle{margin:0;opacity:.85;font-size:14px}
+    border:2px solid rgba(255,255,255,.16);border-radius:50%;box-shadow:0 0 0 26px rgba(255,255,255,.05),0 0 0 52px rgba(255,255,255,.04)}
+  .kicker{font-size:12px;letter-spacing:1.6px;opacity:.85;text-transform:uppercase;font-weight:600}
+  h1{margin:6px 0 4px;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.5px}
+  .subtitle{margin:0;opacity:.88;font-size:14px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-  .chip{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);
+  .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);
     border-radius:999px;padding:5px 12px;font-size:12.5px}
   .chip b{font-size:14px}
-  nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
+  nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
   nav.tabs button{border:1px solid var(--line);background:var(--card);color:var(--sub);
-    padding:9px 16px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600}
-  nav.tabs button.active{background:var(--navy);border-color:var(--navy);color:#fff}
+    padding:9px 16px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;
+    display:inline-flex;align-items:center;gap:6px;transition:transform .12s,opacity .12s,background .15s}
+  nav.tabs button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+  nav.tabs button:active,.btn:active,.mode:active,.opt:active{transform:scale(.97);opacity:.85}
+  .tab-ico{display:none;width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .panel{display:none}
-  .panel.active{display:block}
+  .panel.active{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
   .grid{display:grid;gap:14px}
   .g4{grid-template-columns:repeat(4,1fr)}
   .g2{grid-template-columns:repeat(2,1fr)}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
-  .kpi .label{font-size:12.5px;color:var(--sub)}
-  .kpi .num{font-size:28px;font-weight:800;margin-top:2px;line-height:1.2}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+  .kpi .label{font-size:12.5px;color:var(--sub);font-weight:600}
+  .kpi .num{font-size:30px;font-weight:800;margin-top:2px;line-height:1.15;letter-spacing:-.5px}
   .kpi .num small{font-size:14px;font-weight:600;color:var(--sub)}
   .kpi .foot{font-size:12px;color:var(--sub);margin-top:4px}
-  .sec-title{font-size:16px;font-weight:800;margin:0 0 12px;display:flex;align-items:center;gap:8px}
-  .sec-title:before{content:"";width:4px;height:16px;background:var(--accent);border-radius:2px}
-  .focus{background:linear-gradient(135deg,#fff9f0,#fff);border:1px solid #f0dcc0}
-  .focus .big{font-size:19px;font-weight:800;color:var(--navy);margin:6px 0}
+  .sec-title{font-size:17px;font-weight:800;margin:0 0 12px;display:flex;align-items:center;gap:8px;letter-spacing:-.2px}
+  .sec-title:before{content:"";width:4px;height:17px;background:var(--blue);border-radius:2px}
+  .focus{background:linear-gradient(135deg,var(--accent-soft),var(--card))}
+  .focus .big{font-size:20px;font-weight:800;color:var(--ink);margin:8px 0 4px;letter-spacing:-.3px}
   .focus .pt{color:var(--sub);font-size:13.5px}
-  .bar{height:10px;background:#e8edf3;border-radius:999px;overflow:hidden;margin:12px 0 6px}
-  .bar>i{display:block;height:100%;background:linear-gradient(90deg,#d97706,#f0a742);width:0%;border-radius:999px;transition:width .3s}
-  .btn{border:0;border-radius:9px;padding:9px 16px;cursor:pointer;font-size:14px;font-weight:700}
-  .btn.primary{background:var(--navy);color:#fff}
-  .btn.amber{background:var(--accent);color:#fff}
-  .btn.ghost{background:#eef2f7;color:var(--navy)}
-  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .bar{height:8px;background:var(--fill);border-radius:999px;overflow:hidden;margin:12px 0 6px}
+  .bar>i{display:block;height:100%;background:var(--blue);width:0%;border-radius:999px;transition:width .3s}
+  .btn{border:0;border-radius:11px;padding:10px 17px;cursor:pointer;font-size:15px;font-weight:700;transition:transform .12s,opacity .12s}
+  .btn.primary{background:var(--blue);color:#fff}
+  .btn.amber{background:var(--orange);color:#fff}
+  .btn.ghost{background:var(--fill);color:var(--blue)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
   .field{display:flex;flex-direction:column;gap:5px;min-width:130px;flex:1}
   .field label{font-size:12.5px;color:var(--sub);font-weight:600}
-  input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;
-    font-size:14px;background:#fff;color:var(--ink);font-family:inherit}
-  input:focus,select:focus,textarea:focus{outline:2px solid #cfe0f2;border-color:var(--navy)}
+  input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 12px;
+    font-size:16px;background:var(--card);color:var(--ink);font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(0,122,255,.35);border-color:var(--blue)}
   textarea{min-height:60px;resize:vertical}
   form .row{margin-bottom:8px}
-  .hint{font-size:12px;color:var(--sub);margin-top:6px}
-  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
-  .pill.ok{background:#e6f6ee;color:var(--ok)}
-  .pill.bad{background:#fdecea;color:var(--bad)}
-  .pill.mid{background:#fff5e8;color:var(--accent)}
+  .hint{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.5}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+  .pill.ok{background:rgba(52,199,89,.14);color:var(--green)}
+  .pill.bad{background:rgba(255,59,48,.12);color:var(--red)}
+  .pill.mid{background:rgba(255,149,0,.15);color:var(--orange)}
   .list{margin-top:6px}
-  .item{border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:9px;background:#fff}
+  .item{border:1px solid var(--line);border-radius:13px;padding:13px 14px;margin-bottom:9px;background:var(--card)}
   .item .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-  .item .ttl{font-weight:700;color:var(--navy)}
+  .item .ttl{font-weight:700;color:var(--ink)}
   .item .meta{font-size:12.5px;color:var(--sub);margin-top:3px}
-  .item .note{font-size:13px;margin-top:6px;color:#34465c}
-  .item .del{border:0;background:none;color:var(--bad);cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap}
+  .item .note{font-size:13px;margin-top:6px;color:var(--sub);line-height:1.55}
+  .item .del{border:0;background:none;color:var(--red);cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap;padding:2px 4px}
   .empty{text-align:center;color:var(--sub);padding:26px 10px;font-size:14px}
-  .err{background:#fdecea;color:var(--bad);border-radius:9px;padding:10px 12px;font-size:13px;margin:8px 0}
-  .week{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:#fff}
-  .week>summary{cursor:pointer;padding:13px 16px;font-weight:800;color:var(--navy);list-style:none;
-    display:flex;justify-content:space-between;align-items:center;background:#fbfdff}
+  .err{background:rgba(255,59,48,.12);color:var(--red);border-radius:11px;padding:10px 12px;font-size:13px;margin:8px 0}
+  .week{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--card)}
+  .week>summary{cursor:pointer;padding:13px 16px;font-weight:800;color:var(--ink);list-style:none;
+    display:flex;justify-content:space-between;align-items:center;background:var(--fill)}
   .week>summary::-webkit-details-marker{display:none}
   .week>summary:after{content:"▾";color:var(--sub);transition:transform .2s}
   .week[open]>summary:after{transform:rotate(180deg)}
   .week .body{border-top:1px solid var(--line);padding:6px 16px 14px}
   .day{display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
   .day:last-child{border-bottom:0}
-  .day .dn{font-size:12px;font-weight:800;color:var(--accent);background:var(--accent-soft);
+  .day .dn{font-size:12px;font-weight:800;color:var(--orange);background:var(--accent-soft);
     border-radius:7px;padding:3px 8px;height:fit-content;white-space:nowrap}
   .day .dt{font-weight:700}
   .day .dd{font-size:12.5px;color:var(--sub)}
   .due{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--sub)}
   .due b{color:var(--ink)}
-  .warn{background:var(--accent-soft);border:1px solid #f0dcc0;border-radius:11px;padding:12px 14px;font-size:13px;color:#7a4a0d}
+  .warn{background:var(--accent-soft);border:1px solid rgba(255,149,0,.25);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--orange)}
   .footer-note{font-size:12px;color:var(--sub);text-align:center;margin-top:22px;line-height:1.8}
-  @media(max-width:760px){
-    .g4,.g2{grid-template-columns:1fr 1fr}
-    .field{min-width:100%}
-    h1{font-size:20px}
-    .wrap{padding:14px 12px 50px}
-  }
-  @media(max-width:480px){.g4,.g2{grid-template-columns:1fr}}
 
   /* 刷题模块 */
   .drill-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .mode{border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;background:#fff;transition:.15s}
-  .mode:hover{border-color:var(--navy);box-shadow:var(--shadow)}
-  .mode.sel{border-color:var(--navy);background:#f0f6fc}
-  .mode .mt{font-weight:800;color:var(--navy)}
-  .mode .md{font-size:12.5px;color:var(--sub);margin-top:3px}
+  .mode{border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;background:var(--card);transition:transform .12s,border-color .15s,background .15s}
+  .mode:hover{border-color:var(--blue)}
+  .mode.sel{border-color:var(--blue);background:rgba(0,122,255,.08)}
+  .mode .mt{font-weight:800;color:var(--ink)}
+  .mode .md{font-size:12.5px;color:var(--sub);margin-top:3px;line-height:1.45}
   .quiz-wrap{max-width:760px;margin:0 auto}
   .quiz-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-  .quiz-bar .qno{font-size:13px;color:var(--sub)}
-  .timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:18px;color:var(--navy)}
-  .timer.warn{color:var(--bad)}
-  .qstem{font-size:16.5px;font-weight:700;line-height:1.7;margin:6px 0 16px;color:var(--ink)}
-  .qmeta{font-size:12px;color:var(--sub);margin-bottom:8px}
-  .tag{display:inline-block;background:#eef2f7;border-radius:6px;padding:2px 8px;margin-right:6px;font-size:11.5px}
-  .tag.multi{background:#fff2d9;color:#8a5300}
-  .opt{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:9px;cursor:pointer;background:#fff;transition:.12s}
-  .opt:hover{border-color:#9fbcd8;background:#fafcff}
-  .opt .k{width:26px;height:26px;flex:0 0 26px;border:2px solid #cbd5e1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--sub)}
-  .opt .v{line-height:1.6;padding-top:1px}
-  .opt.picked{border-color:var(--navy);background:#f0f6fc}
-  .opt.picked .k{background:var(--navy);border-color:var(--navy);color:#fff}
-  .opt.right{border-color:var(--ok);background:#eaf7f0}
-  .opt.right .k{background:var(--ok);border-color:var(--ok);color:#fff}
-  .opt.wrong{border-color:var(--bad);background:#fdecea}
-  .opt.wrong .k{background:var(--bad);border-color:var(--bad);color:#fff}
-  .feedback{border-radius:11px;padding:13px 15px;margin-top:12px;font-size:14px}
-  .feedback.ok{background:#eaf7f0;border:1px solid #bfe3cf;color:#0d5e3a}
-  .feedback.no{background:#fdecea;border:1px solid #f3c6c0;color:#8a1c12}
+  .quiz-bar .qno{font-size:14px;color:var(--sub);font-weight:600;font-variant-numeric:tabular-nums}
+  .quiz-progress{height:5px;background:var(--fill);border-radius:999px;overflow:hidden;margin-top:8px}
+  .quiz-progress>i{display:block;height:100%;width:0%;background:var(--blue);border-radius:999px;transition:width .25s}
+  .timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px;color:var(--ink);letter-spacing:.5px}
+  .timer.warn{color:var(--red)}
+  .qstem{font-size:19px;font-weight:700;line-height:1.6;margin:10px 0 18px;color:var(--ink);letter-spacing:-.2px}
+  .qmeta{font-size:12px;color:var(--sub);margin-bottom:10px}
+  .tag{display:inline-block;background:var(--fill);border-radius:6px;padding:3px 8px;margin-right:6px;font-size:11.5px}
+  .tag.multi{background:rgba(255,149,0,.15);color:var(--orange)}
+  .opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:10px;cursor:pointer;background:var(--card);transition:transform .12s,border-color .12s,background .12s}
+  .opt .k{width:28px;height:28px;flex:0 0 28px;border:1.5px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--sub);transition:.12s}
+  .opt .v{line-height:1.6;padding-top:2px}
+  .opt.picked{border-color:var(--blue);background:rgba(0,122,255,.08)}
+  .opt.picked .k{background:var(--blue);border-color:var(--blue);color:#fff}
+  .opt.right{border-color:var(--green);background:rgba(52,199,89,.1)}
+  .opt.right .k{background:var(--green);border-color:var(--green);color:#fff}
+  .opt.wrong{border-color:var(--red);background:rgba(255,59,48,.09)}
+  .opt.wrong .k{background:var(--red);border-color:var(--red);color:#fff}
+  .feedback{border-radius:13px;padding:13px 15px;margin-top:12px;font-size:14px;line-height:1.6}
+  .feedback.ok{background:rgba(52,199,89,.12);color:var(--green)}
+  .feedback.no{background:rgba(255,59,48,.1);color:var(--red)}
   .feedback b{font-size:15px}
-  .quiz-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
-  .score-ring{text-align:center;padding:20px}
-  .score-ring .big-score{font-size:54px;font-weight:900;line-height:1;color:var(--navy)}
-  .score-ring .big-score.pass{color:var(--ok)}
-  .score-ring .big-score.fail{color:var(--bad)}
+  .quiz-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center}
+  .score-ring{text-align:center;padding:18px}
+  .score-ring .big-score{font-size:56px;font-weight:900;line-height:1;color:var(--ink);letter-spacing:-2px}
+  .score-ring .big-score.pass{color:var(--green)}
+  .score-ring .big-score.fail{color:var(--red)}
   .review-row{border-top:1px solid var(--line);padding:12px 0;font-size:14px}
-  .review-row .r q{display:block}
-  .prog-dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
-  .prog-dots i{width:16px;height:16px;border-radius:4px;background:#e3e9f0;display:inline-block;font-style:normal}
-  .prog-dots i.done{background:#9fbcd8}
-  .prog-dots i.ok{background:var(--ok)}
-  .prog-dots i.no{background:var(--bad)}
-  @media(max-width:760px){.drill-modes{grid-template-columns:1fr}}
+  .qcard{border:1px solid var(--line);border-radius:13px;padding:13px 14px;margin-bottom:10px;background:var(--card)}
+  .qcard .qq{font-weight:700;line-height:1.55;color:var(--ink)}
+  .qcard .qa{font-size:13px;color:var(--sub);margin-top:7px;line-height:1.6}
+  .qcard .qa b{color:var(--ink)}
+  .qcard .qa.hit{color:var(--green);font-weight:600}
+  .qcard .qa.miss{color:var(--red);font-weight:600}
 
-  /* ===== U01 新增：G-000 门禁 / R-001 状态条 / R-002 数据管理 ===== */
+  /* ===== 门禁 / 状态条 / 数据管理 ===== */
   body.app-locked .wrap{display:none}
-  .gate-layer{position:fixed;inset:0;z-index:9999;background:rgba(16,40,70,.55);
-    display:flex;align-items:center;justify-content:center;padding:20px}
-  .gate-card{max-width:420px;width:100%;box-shadow:0 20px 60px rgba(16,40,70,.28)}
-  .gate-brand{background:var(--navy);color:#fff;margin:-18px -18px 16px;padding:14px 18px;
-    border-radius:14px 14px 0 0;font-weight:800;font-size:17px}
-  .gate-title{margin:0 0 14px;font-size:18px;color:var(--navy)}
+  .gate-layer{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .gate-card{max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .gate-brand{background:linear-gradient(135deg,#0a84ff,#0056cc);color:#fff;margin:-18px -18px 16px;padding:15px 18px;
+    border-radius:16px 16px 0 0;font-weight:800;font-size:17px}
+  .gate-title{margin:0 0 14px;font-size:19px;color:var(--ink)}
   .gate-remember{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);margin-top:12px}
   .gate-remember input{width:auto}
   .sync-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);
-    border:1px solid var(--line);border-radius:11px;padding:9px 14px;margin-top:14px;
+    border:1px solid var(--line);border-radius:12px;padding:9px 14px;margin-top:14px;
     font-size:13px;color:var(--sub)}
   .sync-bar .pill{padding:2px 9px;font-size:11px}
   .sync-bar .sync-time{margin-left:auto;font-variant-numeric:tabular-nums}
-  .sync-retry{border:0;background:none;color:var(--bad);font-weight:700;cursor:pointer;font-size:13px;padding:0}
+  .sync-retry{border:0;background:none;color:var(--red);font-weight:700;cursor:pointer;font-size:13px;padding:0}
   .dm-block .sec-title{font-size:14px}
-  @media(max-width:760px){
-    .gate-card{max-width:100%}
+
+  /* iPhone / 窄屏：底部 Tab Bar + 安全区 */
+  @media(max-width:720px){
+    .wrap{padding:16px 14px calc(94px + env(safe-area-inset-bottom))}
+    h1{font-size:30px}
+    .g4{grid-template-columns:1fr 1fr}
+    .g2{grid-template-columns:1fr}
+    .field{min-width:100%}
+    nav.tabs{
+      position:fixed;left:0;right:0;bottom:0;z-index:500;margin:0;
+      padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+      display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
+      background:rgba(255,255,255,.86);border-top:.5px solid var(--line);
+      -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+    nav.tabs button{border:0;background:transparent;box-shadow:none;min-width:0;
+      flex-direction:column;justify-content:center;gap:3px;padding:5px 2px;
+      border-radius:10px;font-size:10px;font-weight:600;line-height:1.2}
+    nav.tabs button.active{background:transparent;color:var(--blue)}
+    .tab-ico{display:block;width:23px;height:23px}
+    .drill-modes{grid-template-columns:1fr 1fr}
     .sync-bar .sync-time{margin-left:0}
+    .qstem{font-size:19px}
   }
-  @media(max-width:480px){.sync-bar{gap:6px}}
+  @media(max-width:380px){
+    .drill-modes{grid-template-columns:1fr}
+    .g4{grid-template-columns:1fr 1fr}
+    .chip{font-size:11.5px}
+  }
+  @media(prefers-color-scheme:dark){
+    nav.tabs{background:rgba(28,28,30,.84)}
+  }
 </style>
 </head>
 <body class="app-locked">
@@ -189,7 +225,7 @@
 <header class="top">
   <div class="kicker">CRAC 2025 版题库 · 备考工作台</div>
   <h1>业余无线电台操作证书 · 备考工作台</h1>
-  <p class="subtitle">每天 30 分钟 · 8 周节奏 · 进度可打卡、成绩可追踪</p>
+  <p class="subtitle">官方题库 · 随时刷题 · 错题自动归集</p>
   <div class="chips" id="headerChips">
     <span class="chip">题量 <b id="chipQty">—</b>（单选 <span id="chipSingle">—</span> + 多选 <span id="chipMulti">—</span>）</span>
     <span class="chip">时限 <b id="chipDuration">—</b> 分钟</span>
@@ -209,12 +245,11 @@
 <div id="bootErr" class="err" hidden></div>
 
 <nav class="tabs" role="tablist">
-  <button class="active" data-tab="home">总览</button>
-  <button data-tab="drill">刷题练习</button>
-  <button data-tab="plan">8 周计划</button>
-  <button data-tab="log">每日打卡</button>
-  <button data-tab="mock">模考记录</button>
-  <button data-tab="wrong">错题本</button>
+  <button class="active" data-tab="home"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.6 12 3l9 7.6"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-6h5v6"/></svg>总览</button>
+  <button data-tab="drill"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>刷题</button>
+  <button data-tab="log"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 3v5M16 3v5M4 11h16"/></svg>打卡</button>
+  <button data-tab="mock"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z"/><path d="M7 10v5c0 1.6 2.2 3 5 3s5-1.4 5-3v-5"/><path d="M21 7.5V14"/></svg>模考</button>
+  <button data-tab="wrong"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4v-17Z"/></svg>错题</button>
 </nav>
 
 <!-- 总览 -->
@@ -236,14 +271,14 @@
 
   <div class="grid g2">
     <div class="card focus">
-      <h2 class="sec-title">今日聚焦</h2>
-      <div class="due">当前进度：第 <b id="focusWeek">1</b> 周 · 第 <b id="focusDay">1</b> / 56 天</div>
+      <h2 class="sec-title">开始练习</h2>
+      <div class="due">今日已答 <b id="focusToday">0</b> 题 · 正确 <b id="focusTodayOk">0</b> 题</div>
       <div class="bar"><i id="barFill"></i></div>
-      <div class="big" id="focusTitle">正在读取计划…</div>
-      <div class="pt" id="focusDesc">—</div>
+      <div class="big" id="focusTitle">今天刷几题？</div>
+      <div class="pt" id="focusDesc">从顺序练习开始，系统自动记录进度并把错题归集到错题本。</div>
       <div class="row" style="margin-top:14px">
-        <button class="btn amber" id="goCheckin">打卡今日</button>
-        <button class="btn ghost" data-gotab="plan">查看完整计划</button>
+        <button class="btn primary" id="goDrill">开始刷题</button>
+        <button class="btn ghost" id="goCheckin">今日打卡</button>
       </div>
     </div>
     <div class="card">
@@ -256,7 +291,7 @@
         <div class="hd"><span class="ttl">刷题正确率 ≥ 85%</span><span class="pill mid" id="gate2">未达成</span></div>
       </div>
       <div class="item" id="gate3Item">
-        <div class="hd"><span class="ttl">多选专项已过一遍</span><span class="pill mid" id="gate3">第 8 周</span></div>
+        <div class="hd"><span class="ttl">错题全部掌握</span><span class="pill mid" id="gate3">0 / 0 已掌握</span></div>
       </div>
       <div class="warn" id="multiRuleWarn" style="margin-top:12px">
         ⚠️ 多选铁律：必须与标准答案<b>完全一致</b>，多选、少选均不得分。这是多选最大失分点。
@@ -330,9 +365,9 @@
 
   <div class="card quiz-wrap" id="quizCard" hidden>
     <div class="quiz-bar">
-      <div>
+      <div style="flex:1;min-width:170px">
         <span class="qno" id="qCounter"></span>
-        <div class="prog-dots" id="progDots"></div>
+        <div class="quiz-progress"><i id="quizProgressBar"></i></div>
       </div>
       <div style="text-align:right">
         <div class="timer" id="quizTimer" hidden></div>
@@ -364,18 +399,6 @@
   </div>
 </section>
 
-<!-- 8周计划 -->
-<section class="panel" id="p-plan">
-  <div class="card">
-    <h2 class="sec-title" id="planTitle">复习路径 · 8 周 / 56 天</h2>
-    <p class="hint" style="margin-top:-6px">
-      每天约 30 分钟：15 分钟学知识点 + 15 分钟在「电波浪」App 刷对应专题。<br>
-      以下为教练编排的复习路径，<b>题目原文与标准答案以官方公布的最新版题库为准</b>。
-    </p>
-    <div id="planBox"></div>
-  </div>
-</section>
-
 <!-- 每日打卡 -->
 <section class="panel" id="p-log">
   <div class="card" style="margin-bottom:14px">
@@ -383,8 +406,6 @@
     <form id="logForm">
       <div class="row">
         <div class="field"><label>日期</label><input type="date" name="date" required></div>
-        <div class="field"><label>周次</label><input name="week" list="weekList" placeholder="第1周" required>
-          <datalist id="weekList"><option value="第1周"><option value="第2周"><option value="第3周"><option value="第4周"><option value="第5周"><option value="第6周"><option value="第7周"><option value="第8周"></datalist></div>
         <div class="field" style="flex:2"><label>今日知识点</label><input name="topic" placeholder="例：操作权限与功率限制" required></div>
       </div>
       <div class="row">
@@ -431,19 +452,13 @@
 <!-- 错题本 -->
 <section class="panel" id="p-wrong">
   <div class="card" style="margin-bottom:14px">
-    <h2 class="sec-title">记一道错题</h2>
-    <form id="wrongForm">
-      <div class="row">
-        <div class="field"><label>日期</label><input type="date" name="date" required></div>
-        <div class="field" style="flex:2"><label>题目关键词 / 知识点</label><input name="topic" placeholder="例：30MHz以下功率上限" required></div>
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div>
+        <h2 class="sec-title" style="margin-bottom:4px">我的错题</h2>
+        <div class="hint" style="margin:0">当前题库 <b id="wrongBankName">—</b> · 待攻克 <b id="wrongCount">0</b> 题</div>
       </div>
-      <div class="row">
-        <div class="field"><label>分类</label><select name="cat" id="wrongCat"></select></div>
-        <div class="field"><label>掌握状态</label><select name="status" id="wrongStatus"></select></div>
-        <div class="field" style="flex:2"><label>错因 / 正确结论</label><input name="reason" placeholder="例：67号令已改为 <15W，非旧口径100W"></div>
-      </div>
-      <div class="row"><button class="btn amber" type="submit">加入错题本</button></div>
-    </form>
+      <button class="btn primary" id="drillWrongBtn">开始刷错题</button>
+    </div>
   </div>
   <div class="card">
     <h2 class="sec-title">错题清单</h2>
@@ -453,6 +468,23 @@
       </div>
     </div>
     <div class="list" id="wrongList"><div class="empty">加载中…</div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2 class="sec-title">记一道错题</h2>
+    <form id="wrongForm">
+      <div class="row">
+        <div class="field"><label>日期</label><input type="date" name="date" required></div>
+        <div class="field"><label>题号（可选，填了自动带出原题）</label><input name="qid" id="wrongQid" placeholder="例：MC2-0001"></div>
+        <div class="field" style="flex:2"><label>题目关键词 / 知识点</label><input name="topic" placeholder="例：30MHz以下功率上限" required></div>
+      </div>
+      <div class="qcard" id="wrongPreview" hidden></div>
+      <div class="row">
+        <div class="field"><label>分类</label><select name="cat" id="wrongCat"></select></div>
+        <div class="field"><label>掌握状态</label><select name="status" id="wrongStatus"></select></div>
+        <div class="field" style="flex:2"><label>错因 / 正确结论</label><input name="reason" placeholder="例：67号令已改为 <15W，非旧口径100W"></div>
+      </div>
+      <div class="row"><button class="btn amber" type="submit">加入错题本</button></div>
+    </form>
   </div>
 </section>
 
@@ -510,6 +542,15 @@
   }
   function qualify(bankId,id){ return bankId+':'+id; }
   function bankIdOf(q){ return (q && q.qid) ? String(q.qid).split(':')[0] : getActiveBank(); }
+  // 按限定 ID 从已加载题库反查原题，错题本据此显示完整题干与解析
+  function findQuestion(qid){
+    if(!qid) return null;
+    var parts=String(qid).split(':'), bank=parts[0], id=parts.slice(1).join(':');
+    var arr=(window.HAM_QUESTION_BANK||{})[bank];
+    if(!arr) return null;
+    for(var i=0;i<arr.length;i++) if(arr[i].id===id || arr[i].qid===qid) return arr[i];
+    return null;
+  }
   function setText(id,v){ var e=$(id); if(e) e.textContent = v==null?'':String(v); }
 
   function $(id){ return document.getElementById(id); }
@@ -875,7 +916,11 @@
     var wp=get('wrong_pool',qid)||{question_id:qid,bank_id:bankId,wrong_count:0,correct_streak:0,
       added_at:t,extra:{category:q.chapter||q.mod||'',reason:''}};
     if(ok) wp.correct_streak=num(wp.correct_streak)+1;
-    else{ wp.wrong_count=num(wp.wrong_count)+1; wp.last_wrong_at=t; wp.correct_streak=0; }
+    else{
+      wp.wrong_count=num(wp.wrong_count)+1; wp.last_wrong_at=t; wp.correct_streak=0;
+      // 记住当时选错的内容，错题本直接展示，不依赖云端 answer_records
+      wp.extra=wp.extra||{}; wp.extra.last_chosen=chosen;
+    }
     wp.status=derive(wp.correct_streak); wp.updated_at=t; wp.device_id=did; wp.deleted=0; wp.bank_id=bankId;
     upsert('wrong_pool',wp); emit('wrong_pool',qid,'put',wp);
     var ls=getLearning(bankId);
@@ -1089,10 +1134,8 @@
     setText('chipDuration', spec?spec.duration_min:'—');
     setText('chipPass', spec?('答对 '+spec.pass_score+' 题'):'—');
     setText('chipTotal', total?(total+' 题'):'—');
-    // 通关判定线与计划标题
+    // 通关判定线
     setText('gate1Pass', spec?spec.pass_score:'—');
-    setText('planTitle', (meta.plan&&meta.plan.available!==false) ?
-      ('复习路径 · '+(meta.plan.weeks||8)+' 周 / '+(meta.plan.days||56)+' 天') : '复习路径 · 待补充');
     // 模式卡与多选铁律：multi===0（含规格缺失）时隐藏
     var multiOn=!!(spec && num(spec.multi)>0);
     toggleHidden('modeMulti', !multiOn);
@@ -1145,7 +1188,8 @@
 
   App.Config=CFG;
   App.Util={ now:now, pad:pad, getDeviceId:getDeviceId, nextId:nextId, derive:derive,
-    activeBank:getActiveBank, bankMeta:getBankMeta, banks:getBanks, qualify:qualify, bankIdOf:bankIdOf };
+    activeBank:getActiveBank, bankMeta:getBankMeta, banks:getBanks, qualify:qualify, bankIdOf:bankIdOf,
+    findQuestion:findQuestion };
   App.Store={ getState:getState, saveState:saveState, get:get, list:list, raw:raw,
     upsert:upsert, remove:remove, getLearning:getLearning, setLearning:setLearning, initEmpty:initEmpty };
   App.Merge={ isNewer:isNewer, merge:merge, mergeAll:mergeAll };
@@ -1281,13 +1325,9 @@
   }
 
   function drawDots(){
-    var box=$('progDots'); box.textContent='';
-    for(var i=0;i<cur.list.length;i++){
-      var d=document.createElement('i');
-      if(cur.results[i]) d.className = cur.results[i].ok?'ok':'no';
-      else if(i===cur.pos) d.className='done';
-      box.appendChild(d);
-    }
+    var bar=$('quizProgressBar'); if(!bar || !cur) return;
+    var done=cur.results.length, total=cur.list.length;
+    bar.style.width=(total?Math.round(done/total*100):0)+'%';
   }
 
   function submitAnswer(){
@@ -1321,6 +1361,7 @@
     App.Sync.onAnswer(q, chosenOriginal.join(''), ok, cur.mode, activeBank);
     st.wrong = deriveWrong(); // 刷新本地镜像，wrong 模式取最新错题库
 
+    drawDots();
     $('submitAnswer').hidden=true; $('nextQuestion').hidden=false;
     setTxt('nextQuestion', cur.pos===cur.list.length-1 ? '查看结果' : '下一题');
   }
@@ -1430,6 +1471,13 @@
     $('backDrillHome').onclick=function(){ $('resultCard').hidden=true; $('drillHome').hidden=false; };
     if(typeof window!=='undefined' && window.addEventListener){
       window.addEventListener('hamexam:bankchange',function(e){ if(e && e.detail) switchBank(e.detail); });
+      // 错题本「开始刷错题」：先刷新错题库镜像，再进入重做模式
+      window.addEventListener('hamexam:drill',function(e){
+        var d=(e && e.detail)||{};
+        if(!d.mode) return;
+        st.wrong=deriveWrong(activeBank);
+        begin(d.mode);
+      });
     }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
@@ -1473,135 +1521,29 @@
     return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
   }
 
-  // ---------- 8 周计划（教练编排的复习路径） ----------
-  var PLAN = [
-    {w:1,t:'法规与管理基础',d:[
-      ['业余无线电业务定义与分类','业余业务、卫星业余业务；设台与操作的基本法律框架'],
-      ['B 类操作权限','全部业余业务频段；30MHz 以下 <15W、30MHz 以上 ≤25W（67 号令）'],
-      ['执照与操作证书','设台执照 ≠ 操作证书；B 类报考需执照满 6 个月 + 实操经验'],
-      ['呼号编制与识别','我国呼号结构、分区数字含义、操作中须使用核配呼号'],
-      ['频率使用规定','专用/共用频段、业余频段划分原则、不得占用非业余频率'],
-      ['有害干扰与发射指标','杂散、谐波、带宽与发射机技术要求；干扰处置原则'],
-      ['第 1 周复盘','法规数字类集中刷题：功率、频段、时限、题量']]},
-    {w:2,t:'电路基础',d:[
-      ['电压、电流与欧姆定律','U=IR；单位换算；基本电功率 P=UI'],
-      ['串联与并联电路','等效电阻、分压分流；功率计算'],
-      ['交流电基础','正弦波、频率与周期、有效值与峰值关系'],
-      ['电容与电感','充放电特性、容抗感抗概念'],
-      ['LC 谐振','谐振频率概念、品质因数 Q 与带宽的关系'],
-      ['滤波器','低通/高通/带通/带阻的识别与用途'],
-      ['第 2 周复盘','计算题专项：功率、谐振、单位换算']]},
-    {w:3,t:'电波传播',d:[
-      ['电磁波与波长换算','λ=c/f；频率与波长的反比关系'],
-      ['电离层结构','D/E/F 层的作用；昼夜与季节变化'],
-      ['天波传播','临界频率、MUF、跳距与多跳传播'],
-      ['地波与空间波','视距传播、超短波传播特点'],
-      ['太阳活动与传播','太阳黑子、耀斑对短波传播的影响与传播预报'],
-      ['衰落、多径与极化','场强衰落成因、天线极化方式匹配'],
-      ['第 3 周复盘','传播类题目专项：电离层、MUF、传播方式判断']]},
-    {w:4,t:'天线与馈线',d:[
-      ['天线基本原理','偶极子天线、辐射电阻、方向图概念'],
-      ['增益与方向性','增益定义、dBi/dBd、定向与全向天线'],
-      ['阻抗匹配与驻波比','SWR 含义、反射损耗、匹配的意义'],
-      ['馈线类型','同轴电缆与平行馈线的特性与使用注意'],
-      ['常见天线','垂直天线、八木天线、环形天线适用场景'],
-      ['架设安全与接地','天线架设、接地与防雷基本要求'],
-      ['第 4 周复盘','天线类计算题：波长与天线长度、驻波比判断']]},
-    {w:5,t:'收发信机与调制',d:[
-      ['调制方式概览','AM、FM、SSB 的基本原理与带宽差异'],
-      ['调幅与单边带','SSB 边带、载波抑制；为何短波常用 SSB'],
-      ['调频 FM','调频指数、带宽与话音通信特点'],
-      ['发射机组成与指标','输出功率、频率稳定度、谐波抑制'],
-      ['接收机组成','灵敏度、选择性、动态范围概念'],
-      ['频率合成','晶振与频率合成器、频率准确度'],
-      ['第 5 周复盘','设备指标类题目：灵敏度、选择性、稳定度辨析']]},
-    {w:6,t:'操作与通信规程',d:[
-      ['通联流程','呼叫、应答、结束通联的基本程序'],
-      ['信号报告与 Q 简语','RST 报告读法、常用 Q 简语与缩语'],
-      ['呼号读法','字母解释法（ Phonetic ）、数字读法'],
-      ['数字模式','FT8、PSK31、RTTY 等常见数字模式特点'],
-      ['莫尔斯电码','CW 基础、速度单位与常用缩写'],
-      ['中继与应急通信','业余中继台使用、应急通信组织原则'],
-      ['第 6 周复盘','操作规程类题目：程序顺序、报告含义']]},
-    {w:7,t:'安全与电磁兼容',d:[
-      ['用电安全','设备供电、接地与操作间用电规范'],
-      ['射频辐射安全','射频暴露、安全距离、功率与天线高度关系'],
-      ['塔桅与架设安全','高空作业、天线与电力线安全间距'],
-      ['雷电防护','防雷接地、馈线避雷、设备保护'],
-      ['EMC 基础','电磁兼容概念、谐波与杂散抑制'],
-      ['干扰排查','干扰类型判断、排查思路与功率控制'],
-      ['第 7 周复盘','安全与 EMC 专项：数字类与判断题']]},
-    {w:8,t:'综合冲刺',d:[
-      ['法规数字总复习','功率、频段、时限、题量一次性过一遍'],
-      ['公式与计算总复习','λ=c/f、P=UI、谐振、驻波比'],
-      ['多选专项训练','少选/多选均不得分，练完全一致判定'],
-      ['全真模拟卷 1','限时 60 分钟，严格按 45 分合格线自评'],
-      ['错题本攻坚','把「未掌握」全部过一遍并改为已掌握'],
-      ['全真模拟卷 2','限时模考 + 薄弱项回炉'],
-      ['考前总览','考场规则、携带证件、心态调整']]}
-  ];
-
-  var FLAT = [];
-  PLAN.forEach(function(wk){
-    wk.d.forEach(function(d, i){
-      FLAT.push({week:wk.w, wkTitle:wk.t, day:i+1, title:d[0], desc:d[1]});
-    });
-  });
-
-  function renderPlan(){
-    var box = document.getElementById('planBox');
-    box.textContent = '';
-    var m = curMeta();
-    // 非 B 题库或未就绪计划：仅显示占位，不展示 B 类复习路径
-    if(activeBank!=='B' || !m.plan || m.plan.available===false){
-      box.appendChild(el('div','empty','该题库复习计划待补充。'));
-      return;
-    }
-    PLAN.forEach(function(wk){
-      var det = el('details','week');
-      if (wk.w === 1) det.open = true;
-      var sm = el('summary');
-      sm.appendChild(el('span','', '第 '+wk.w+' 周 · '+wk.t));
-      sm.appendChild(el('span','', wk.d.length+' 天'));
-      det.appendChild(sm);
-      var body = el('div','body');
-      wk.d.forEach(function(d,i){
-        var row = el('div','day');
-        row.appendChild(el('span','dn','D'+((wk.w-1)*7+i+1)));
-        var right = el('div');
-        right.appendChild(el('div','dt',d[0]));
-        right.appendChild(el('div','dd',d[1]));
-        row.appendChild(right);
-        body.appendChild(row);
-      });
-      det.appendChild(body);
-      box.appendChild(det);
-    });
+  function localDay(v){
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
   }
-
   function renderFocus(){
-    var m = curMeta();
-    if(activeBank!=='B' || !m.plan || m.plan.available===false){
-      setTxt('focusWeek','—'); setTxt('focusDay','—');
-      setTxt('focusTitle','该题库复习计划待补充');
-      setTxt('focusDesc','可先在「刷题练习」按题库开始练习。');
-      document.getElementById('barFill').style.width='0%';
-      return;
-    }
-    var done = state.log.length;
-    var idx = Math.min(Math.max(done,0), FLAT.length-1);
-    var it = FLAT[idx];
-    setTxt('focusWeek', it.week);
-    setTxt('focusDay', (done+1) > 56 ? 56 : (done+1));
-    setTxt('focusTitle', (done>=56 ? '计划已完成 · 进入全真模考冲刺' : '第 '+(idx+1)+' 天：'+it.title));
-    setTxt('focusDesc', it.desc);
-    var pct = Math.min(100, Math.round(done/56*100));
-    document.getElementById('barFill').style.width = pct+'%';
-    // prefill
+    var today = todayStr();
+    var recs = App.Store.list('answer_records', activeBank).filter(function(r){
+      return localDay(r.answered_at||r.created_at)===today;
+    });
+    var qty = recs.length;
+    var ok = recs.filter(function(r){ return Number(r.is_correct)===1; }).length;
+    var acc = qty ? Math.round(ok/qty*100) : 0;
+    setTxt('focusToday', qty); setTxt('focusTodayOk', ok);
+    setTxt('focusTitle', qty ? ('今日正确率 '+acc+'%') : '今天刷几题？');
+    setTxt('focusDesc', qty ? (ok===qty ? '全对，保持住。也可以去做一套限时模考。' : '错题已自动归集，去「错题」页一键重刷。') : '从顺序练习开始，系统自动记录进度并把错题归集到错题本。');
+    var bar = document.getElementById('barFill');
+    if (bar) bar.style.width = acc+'%';
+    // 打卡表单按今日真实答题数预填，不再绑定计划周次
     var lf = document.getElementById('logForm');
-    if (!lf.dataset.touched){
-      lf.elements.week.value = '第'+it.week+'周';
-      lf.elements.topic.value = it.title;
+    if (lf && !lf.dataset.touched){
+      lf.elements.qty.value = String(qty);
+      lf.elements.correct.value = String(ok);
     }
   }
 
@@ -1625,7 +1567,7 @@
     setGate('gate1', g1, g1?'已达成':'未达成');
     setGate('gate2', qty>=100 && acc>=85, qty>=100 ? (acc>=85?'已达成':'正确率偏低') : '题量不足');
     var mastered = state.wrong.filter(function(r){ return r['状态']==='已掌握'; }).length;
-    setTxt('gate3', state.wrong.length ? (mastered+'/'+state.wrong.length+' 已掌握') : '第 8 周');
+    setTxt('gate3', mastered+' / '+state.wrong.length+' 已掌握');
   }
   function setGate(id, ok, text){
     var n = document.getElementById(id);
@@ -1646,10 +1588,22 @@
     return {_id:r.exam_id, 日期:dateStr(r.started_at||r.finished_at), 套卷:x.paper||'',
       单选正确:x.single||0, 多选正确:x.multi||0, 总分:r.score||0, 备注:x.note||''};
   }
+  function linkedQuestion(r, x){
+    var q = App.Util.findQuestion(r.question_id);
+    if (!q && x.qid){
+      var v = String(x.qid);
+      if (v.indexOf(':') < 0) v = App.Util.qualify(activeBank, v);
+      q = App.Util.findQuestion(v);
+    }
+    return q;
+  }
   function toWrong(r){
     var x = r.extra||{};
-    return {_id:r.question_id, 日期:dateStr(r.added_at), 题目知识点:x.topic||x.category||'',
-      分类:x.category||'', 状态:r.status||'未掌握', 错因:x.reason||''};
+    return {_id:r.question_id, 日期:dateStr(r.last_wrong_at||r.added_at),
+      题目知识点:x.topic||x.category||'', 分类:x.category||'',
+      状态:r.status||'未掌握', 错因:x.reason||'', 题号:x.qid||'',
+      错选:x.last_chosen||'', 错题次数:Number(r.wrong_count)||0,
+      题目:linkedQuestion(r, x)};
   }
   function byDateDesc(a,b){ return String(b['日期']||'').localeCompare(String(a['日期']||'')); }
 
@@ -1735,16 +1689,19 @@
   function renderWrong(){
     var box = document.getElementById('wrongList');
     box.textContent='';
+    setTxt('wrongBankName', curMeta().name || activeBank);
+    setTxt('wrongCount', state.wrong.filter(function(r){ return r['状态']!=='已掌握'; }).length);
     var f = document.getElementById('wrongFilter').value;
     var rows = f ? state.wrong.filter(function(r){ return r['状态']===f; }) : state.wrong;
     if (!rows.length){ box.appendChild(el('div','empty','没有符合条件的错题。')); return; }
     rows.forEach(function(r){
       var it = el('div','item'), hd = el('div','hd');
-      var left = el('div');
-      var ttl = el('div','ttl', r['题目知识点']);
+      var left = el('div'), q = r['题目'];
+      var ttl = el('div','ttl', r['题目知识点'] || (q ? q.question.slice(0,48) : '未关联原题'));
       mark(ttl, IDS.wrong);
       left.appendChild(ttl);
-      var meta = el('div','meta',dateStr(r['日期'])+' · '+(r['分类']||'未分类'));
+      var meta = el('div','meta', dateStr(r['日期'])+' · '+(r['分类']||'未分类')+
+        ' · 错 '+r['错题次数']+' 次'+(q ? (' · 题号 '+q.id) : ''));
       mark(meta, IDS.wrong);
       left.appendChild(meta);
       hd.appendChild(left);
@@ -1761,6 +1718,22 @@
       right.appendChild(del);
       hd.appendChild(right);
       it.appendChild(hd);
+      if (q){
+        var card = el('div','qcard');
+        card.appendChild(el('div','qq', q.question));
+        var ans = String(q.answer||''), chosen = r['错选']||'';
+        ['A','B','C','D'].forEach(function(k){
+          if (!q.options || !q.options[k]) return;
+          var isAns = ans.indexOf(k)>=0, isChosen = chosen.indexOf(k)>=0;
+          var line = el('div','qa'+(isAns?' hit':(isChosen?' miss':'')));
+          line.textContent = k+'. '+q.options[k]+(isAns?'　✓ 正确答案':(isChosen?'　✗ 你选了':''));
+          card.appendChild(line);
+        });
+        var sum = el('div','qa');
+        sum.textContent = '标准答案：'+ans+(chosen ? ('　｜　你选了：'+chosen) : '');
+        card.appendChild(sum);
+        it.appendChild(card);
+      }
       if (r['错因']){ var p=el('div','note','错因/结论：'+r['错因']); mark(p,IDS.wrong); it.appendChild(p); }
       box.appendChild(it);
     });
@@ -1853,7 +1826,7 @@
         minutes: mins,
         duration_ms: mins*60000,
         checked_at: App.Util.now(),
-        extra: {week:lf.elements.week.value, knowledge_point:lf.elements.topic.value, note:lf.elements.note.value||''}
+        extra: {week:'', knowledge_point:lf.elements.topic.value, note:lf.elements.note.value||''}
       });
       clearDraft(lf); lf.reset(); lf.elements.date.value=todayStr(); lf.dataset.touched='';
       submitState(lf,'off'); loadAll();
@@ -1901,20 +1874,51 @@
       // 错题字段映射：状态与 correct_streak 按规则①同步；手工录入 ID 也用 qualify 统一限定，防跨库串号
       var t = App.Util.now(), status = wf.elements.status.value || '未掌握';
       var streak = status==='未掌握' ? 0 : (status==='巩固中' ? 1 : 3);
+      // 填了题号就复用原题 ID，错题本可直接显示题干；没填则保留手工记录方式
+      var rawQid = String(wf.elements.qid.value||'').trim();
+      var fullQid = rawQid && rawQid.indexOf(':')<0 ? App.Util.qualify(activeBank, rawQid) : rawQid;
+      var linked = fullQid ? App.Util.findQuestion(fullQid) : null;
+      if (rawQid && !linked){ window.alert('题库中找不到该题号，请核对后再试。'); return; }
       var row = {
-        question_id: App.Util.qualify(activeBank, App.Util.nextId('A')), bank_id: activeBank,
+        question_id: linked ? App.Util.qualify(activeBank, linked.id) : App.Util.qualify(activeBank, App.Util.nextId('A')),
+        bank_id: activeBank,
         wrong_count: 0, last_wrong_at: null,
         correct_streak: streak, status: App.Util.derive(streak), added_at: t,
-        extra: {category:wf.elements.cat.value, reason:wf.elements.reason.value||'', topic:wf.elements.topic.value},
+        extra: {category:wf.elements.cat.value, reason:wf.elements.reason.value||'',
+                topic:wf.elements.topic.value, qid:linked ? linked.id : rawQid},
         updated_at: t, device_id: App.Util.getDeviceId(), deleted: 0
       };
       App.Store.upsert('wrong_pool', row);
       App.Sync.emit('wrong_pool', row.question_id, 'put', row);
       clearDraft(wf); wf.reset(); wf.elements.date.value=todayStr(); wf.dataset.touched='';
+      var pv = document.getElementById('wrongPreview'); if (pv){ pv.hidden=true; pv.textContent=''; }
       submitState(wf,'off'); loadAll();
     });
 
     document.getElementById('wrongFilter').addEventListener('change', renderWrong);
+
+    // 输入题号即时预览原题
+    var qf = document.getElementById('wrongQid');
+    if (qf) qf.addEventListener('input', function(){
+      var v = String(qf.value||'').trim(), pv = document.getElementById('wrongPreview');
+      if (!pv) return;
+      if (!v){ pv.hidden=true; pv.textContent=''; return; }
+      var full = v.indexOf(':')<0 ? App.Util.qualify(activeBank,v) : v;
+      var q = App.Util.findQuestion(full);
+      pv.textContent=''; pv.hidden=false;
+      if (!q){ pv.textContent='题库中找不到题号 '+v+'（可留空，手动记录）'; return; }
+      pv.appendChild(el('div','qq','【'+q.id+'】'+q.question));
+      pv.appendChild(el('div','qa','标准答案：'+q.answer));
+      if (!wf.elements.topic.value) wf.elements.topic.value = q.question.slice(0,40);
+    });
+
+    // 错题本一键进入专项刷题
+    var dwb = document.getElementById('drillWrongBtn');
+    if (dwb) dwb.onclick = function(){
+      var tab = document.querySelector('nav.tabs button[data-tab="drill"]');
+      if (tab) tab.click();
+      window.dispatchEvent(new CustomEvent('hamexam:drill',{detail:{mode:'wrong'}}));
+    };
   }
 
   // R-002：结果文案与覆盖确认均由 App.DataManager 内置，此处只做事件接线
@@ -1948,6 +1952,7 @@
     btns.forEach(function(b){ b.onclick=function(){ go(b.dataset.tab); }; });
     document.querySelectorAll('[data-gotab]').forEach(function(b){ b.onclick=function(){ go(b.dataset.gotab); }; });
     document.getElementById('goCheckin').onclick = function(){ go('log'); };
+    var gd = document.getElementById('goDrill'); if (gd) gd.onclick = function(){ go('drill'); };
   }
 
   // 题库选择器初始化（恢复 hamexam_bank）先于门禁；纯 DOM 操作，不发数据请求
@@ -1957,12 +1962,11 @@
     window.addEventListener('hamexam:bankchange',function(e){
       if(!e || !e.detail) return;
       activeBank=e.detail;
-      renderPlan(); loadAll();
+      loadAll();
     });
   }
   // 门禁通过后才 Sync.init（pull），避免未解锁发出数据请求；状态变更统一回灌渲染
   App.Gate.boot().then(function(){ return App.Sync.init(); }).then(function(){
-    renderPlan();
     initTabs();
     initForms();
     initDataMgr();
