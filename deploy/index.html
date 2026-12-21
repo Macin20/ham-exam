@@ -33,6 +33,8 @@
   header.top:after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;
     border:2px solid rgba(255,255,255,.16);border-radius:50%;box-shadow:0 0 0 26px rgba(255,255,255,.05),0 0 0 52px rgba(255,255,255,.04)}
   .kicker{font-size:12px;letter-spacing:1.6px;opacity:.85;text-transform:uppercase;font-weight:600}
+  .head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;position:relative;z-index:1}
+  .head-title{min-width:0}
   h1{margin:6px 0 4px;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.5px}
   .subtitle{margin:0;opacity:.88;font-size:14px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -154,6 +156,11 @@
   .qcard .qa b{color:var(--ink)}
   .qcard .qa.hit{color:var(--green);font-weight:600}
   .qcard .qa.miss{color:var(--red);font-weight:600}
+  /* 逐题讲解 */
+  .explain{margin-top:10px;padding:11px 13px;border-radius:12px;background:var(--card);
+    border:1px solid var(--line);font-size:13.5px;line-height:1.65;color:var(--ink)}
+  .explain .ex-hd{font-size:11px;font-weight:800;letter-spacing:.4px;color:var(--sub);margin-bottom:4px}
+  .explain .ex-m{font-size:12px;color:var(--sub);margin-top:7px;padding-top:7px;border-top:1px dashed var(--line)}
 
   /* ===== 门禁 / 状态条 / 数据管理 ===== */
   body.app-locked .wrap{display:none}
@@ -166,24 +173,26 @@
   .gate-title{margin:0 0 14px;font-size:19px;color:var(--ink)}
   .gate-remember{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);margin-top:12px}
   .gate-remember input{width:auto}
-  .sync-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);
-    border:1px solid var(--line);border-radius:12px;padding:9px 14px;margin-top:14px;
-    font-size:13px;color:var(--sub)}
-  .sync-bar .pill{padding:2px 9px;font-size:11px}
-  .sync-bar .sync-time{margin-left:auto;font-variant-numeric:tabular-nums}
-  .sync-retry{border:0;background:none;color:var(--red);font-weight:700;cursor:pointer;font-size:13px;padding:0}
-  /* 同步条移入蓝色头部：半透明底 + 高对比状态点 */
-  header.top .sync-bar{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff}
-  header.top .sync-bar .pill.ok{background:rgba(48,209,88,.9);color:#fff}
-  header.top .sync-bar .pill.mid{background:rgba(255,159,10,.9);color:#fff}
-  header.top .sync-bar .pill.bad{background:rgba(255,69,58,.9);color:#fff}
+  .sync-bar{display:inline-flex;align-items:center;gap:6px;background:none;border:0;
+    border-radius:0;padding:0;margin:0;white-space:nowrap;font-size:12px;color:var(--sub)}
+  .sync-bar .pill{padding:0;font-size:12px;line-height:1}
+  .sync-retry{border:0;background:none;color:var(--red);font-weight:700;cursor:pointer;font-size:12px;padding:0}
+  /* 同步状态置于蓝框右上：无边框、无底色、不单独占行 */
+  header.top .sync-bar{color:rgba(255,255,255,.9);flex:0 0 auto;max-width:48%}
+  header.top .sync-bar .pill{background:none;flex:0 0 auto}
+  header.top .sync-bar .pill.ok{color:#8ff5b0}
+  header.top .sync-bar .pill.mid{color:#ffd88a}
+  header.top .sync-bar .pill.bad{color:#ffb3ad}
+  header.top .sync-bar #syncText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
   header.top .sync-retry{color:#fff;text-decoration:underline}
   .dm-block .sec-title{font-size:14px}
 
   /* iPhone / 窄屏：底部 Tab Bar + 安全区 */
   @media(max-width:720px){
     .wrap{padding:16px 14px calc(94px + env(safe-area-inset-bottom))}
-    h1{font-size:30px}
+    h1{font-size:23px}
+    header.top{padding:18px 16px 16px}
+    header.top .sync-bar{max-width:42%;font-size:11px}
     .g4{grid-template-columns:1fr 1fr}
     .g2{grid-template-columns:1fr}
     .field{min-width:100%}
@@ -199,7 +208,6 @@
     nav.tabs button.active{background:transparent;color:var(--blue)}
     .tab-ico{display:block;width:23px;height:23px}
     .drill-modes{grid-template-columns:1fr 1fr}
-    .sync-bar .sync-time{margin-left:0}
     .qstem{font-size:19px}
   }
   @media(max-width:380px){
@@ -231,14 +239,16 @@
 <div class="wrap">
 
 <header class="top">
-  <div class="kicker">CRAC 2025 版题库 · 备考工作台</div>
-  <h1>业余无线电台操作证书 · 备考工作台</h1>
-  <!--ANCHOR:SYNCBAR-->
-  <div id="syncBar" class="sync-bar">
-    <span id="syncPill" class="pill mid">●</span>
-    <span id="syncText">正在准备数据…</span>
-    <span id="syncTime" class="sync-time"></span>
-    <button id="syncRetry" class="sync-retry" hidden>重试</button>
+  <div class="head-row">
+    <div class="head-title">
+      <div class="kicker">CRAC 2025 版题库 · 备考工作台</div>
+      <h1>业余无线电台操作证备考刷题</h1>
+    </div>
+    <div id="syncBar" class="sync-bar" title="同步状态">
+      <span id="syncPill" class="pill mid">●</span>
+      <span id="syncText">准备中…</span>
+      <button id="syncRetry" class="sync-retry" hidden>重试</button>
+    </div>
   </div>
 </header>
 
@@ -498,6 +508,7 @@
 <script src="bank-b.js"></script>
 <script src="bank-a.js"></script>
 <script src="bank-c.js"></script>
+<script src="explanations-b.js"></script>
 <script>
 /* ============ U01 前端公共核心 window.App.*（冻结签名，U02/U03 唯一接缝） ============ */
 (function(){
@@ -790,28 +801,32 @@
   }
   function renderStatus(status,meta){
     meta=meta||{};
-    var pill=$('syncPill'), text=$('syncText'), time=$('syncTime'), retry=$('syncRetry');
+    var pill=$('syncPill'), text=$('syncText'), retry=$('syncRetry'), bar=$('syncBar');
     if(!pill||!text) return;
     pill.className='pill';
     if(retry) retry.hidden=true;
-    if(time) time.textContent='';
+    var full='';
     if(status==='synced'){
       pill.classList.add('ok'); pill.textContent='●';
       text.textContent='已同步 · '+fmtTime(meta.at);
+      full='数据已同步至云端 · '+fmtTime(meta.at);
     }else if(status==='syncing'){
       pill.classList.add('mid'); pill.textContent='◌';
-      text.textContent='同步中…';
+      text.textContent='同步中'; full='正在同步数据…';
     }else if(status==='offline'){
       pill.classList.add('mid'); pill.textContent='●';
-      text.textContent='离线中 · '+(meta.count||0)+' 条待同步，联网后自动补传';
+      text.textContent='离线 '+(meta.count||0)+' 条';
+      full='离线中 · '+(meta.count||0)+' 条待同步，联网后自动补传';
     }else if(status==='error'){
       pill.classList.add('bad'); pill.textContent='●';
-      text.textContent='同步失败，点击重试（数据已暂存本地，不会丢失）';
+      text.textContent='同步失败';
+      full='同步失败，可点击重试（数据已暂存本地，不会丢失）';
       if(retry) retry.hidden=false;
     }else{
       pill.classList.add('mid'); pill.textContent='●';
-      text.textContent='正在准备数据…';
+      text.textContent='准备中…'; full='正在准备数据…';
     }
+    if(bar) bar.title=full;
   }
   function bindRetry(cb){
     _retryCb=cb;
@@ -1235,6 +1250,42 @@
   function $(id){ return document.getElementById(id); }
   function setTxt(id,v){ var e=$(id); if(e) e.textContent = v==null?'':String(v); }
   function byId(id){ for(var i=0;i<BANK.length;i++){ if(BANK[i].qid===id || BANK[i].id===id) return BANK[i]; } return null; }
+
+  // ---------- 逐题讲解：字母按本轮打乱顺序映射，避免与界面选项错位 ----------
+  function explOf(q){
+    if(!q) return null;
+    var all=window.HAM_EXPLANATIONS||{};
+    var bank=App.Util.bankIdOf(q)||activeBank;
+    var m=all[bank]; // 只认本库：A/C 题号与 B 大量重叠，跨库回退会串题
+    if(!m) return null;
+    return (m[q.id] && m[q.id].e) ? m[q.id] : null;
+  }
+  function mapExpl(text, order){
+    if(!text) return '';
+    if(!order || order.length!==4) return String(text);
+    var s=String(text);
+    return s.replace(/(^|[^A-Za-z0-9])([ABCD]+)(?![A-Za-z0-9])/g, function(m,pre,run,off){
+      var out='', pos=off+pre.length;
+      for(var i=0;i<run.length;i++){
+        var ch=run.charAt(i), after=s.charAt(pos+i+1);
+        // 跳过 A类/B类/F2B/C波段 这类非选项字母
+        if(/[类证段波层频=]/.test(after)){ out+=ch; continue; }
+        var idx=order.indexOf(ch);
+        out += idx>=0 ? LETTERS[idx] : ch;
+      }
+      return pre+out;
+    });
+  }
+  function explCard(q, order){
+    var e=explOf(q); if(!e) return null;
+    var box=document.createElement('div'); box.className='explain';
+    var hd=document.createElement('div'); hd.className='ex-hd'; hd.textContent='讲解 · 为什么选这个';
+    var body=document.createElement('div'); body.textContent=mapExpl(e.e, order);
+    box.appendChild(hd); box.appendChild(body);
+    if(e.m){ var m=document.createElement('div'); m.className='ex-m'; m.textContent='记忆：'+mapExpl(e.m, order); box.appendChild(m); }
+    return box;
+  }
+  window.HamExpl={ of:explOf, card:explCard, map:mapExpl };
   function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
   function norm(s){ return s.split('').sort().join(''); }
 
@@ -1349,7 +1400,8 @@
     var chosenText = picked.slice().sort().map(function(d){ return q.options[cur.order[LETTERS.indexOf(d)]]; }).join('、');
     var answerText = q.answer.split('').map(function(k){ return q.options[k]; }).join('、');
     cur.results[cur.pos]={id:q.qid||q.id, ok:ok, chosen:chosenOriginal.join(''), answer:q.answer,
-      chosenDisplay:chosenDisplay, answerDisplay:answerDisplay, chosenText:chosenText, answerText:answerText};
+      chosenDisplay:chosenDisplay, answerDisplay:answerDisplay, chosenText:chosenText, answerText:answerText,
+      order:cur.order.slice()};
 
     var els=$('qOpts').children;
     for(var i=0;i<els.length;i++){
@@ -1363,7 +1415,9 @@
     var b=document.createElement('b'); b.textContent= ok?'✓ 答对了':'✗ 答错了'; box.appendChild(b);
     var p=document.createElement('div'); p.style.marginTop='4px';
     p.textContent='你的答案：'+chosenDisplay+' '+chosenText+'　｜　标准答案：'+answerDisplay+' '+answerText+'　｜　知识点 '+q.chapter+' '+(MOD[q.chapter.charAt(0)]||'');
-    box.appendChild(p); fb.appendChild(box);
+    box.appendChild(p);
+    var ex=explCard(q, cur.order); if(ex) box.appendChild(ex);
+    fb.appendChild(box);
 
     // 判定不变：进度/错题库交给 App.Sync 统一落库与异步推送；限定 ID 由 onAnswer 内部统一生成
     App.Sync.onAnswer(q, chosenOriginal.join(''), ok, cur.mode, activeBank);
@@ -1402,6 +1456,7 @@
         var row=document.createElement('div'); row.className='review-row';
         var s1=document.createElement('div'); s1.textContent='【'+q.id+'】'+q.question; row.appendChild(s1);
         var s2=document.createElement('div'); s2.className='hint'; s2.textContent='你的答案 '+(r.chosenDisplay||r.chosen)+' '+(r.chosenText||'')+'　正确 '+(r.answerDisplay||r.answer)+' '+(r.answerText||'')+'　知识点 '+q.chapter; row.appendChild(s2);
+        var ex=explCard(q, r.order); if(ex) row.appendChild(ex);
         rl.appendChild(row);
       });
     }
@@ -1735,6 +1790,9 @@
         sum.textContent = '标准答案：'+ans+(chosen ? ('　｜　你选了：'+chosen) : '');
         card.appendChild(sum);
         it.appendChild(card);
+        var H = window.HamExpl;
+        var ex = (H && H.of(q)) ? H.card(q, null) : null;
+        if (ex) it.appendChild(ex);
       }
       if (r['错因']){ var p=el('div','note','错因/结论：'+r['错因']); mark(p,IDS.wrong); it.appendChild(p); }
       box.appendChild(it);
