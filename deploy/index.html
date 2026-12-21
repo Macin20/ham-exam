@@ -108,19 +108,6 @@
   .item .del{border:0;background:none;color:var(--red);cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap;padding:2px 4px}
   .empty{text-align:center;color:var(--sub);padding:26px 10px;font-size:14px}
   .err{background:rgba(255,59,48,.12);color:var(--red);border-radius:11px;padding:10px 12px;font-size:13px;margin:8px 0}
-  .week{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--card)}
-  .week>summary{cursor:pointer;padding:13px 16px;font-weight:800;color:var(--ink);list-style:none;
-    display:flex;justify-content:space-between;align-items:center;background:var(--fill)}
-  .week>summary::-webkit-details-marker{display:none}
-  .week>summary:after{content:"▾";color:var(--sub);transition:transform .2s}
-  .week[open]>summary:after{transform:rotate(180deg)}
-  .week .body{border-top:1px solid var(--line);padding:6px 16px 14px}
-  .day{display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
-  .day:last-child{border-bottom:0}
-  .day .dn{font-size:12px;font-weight:800;color:var(--orange);background:var(--accent-soft);
-    border-radius:7px;padding:3px 8px;height:fit-content;white-space:nowrap}
-  .day .dt{font-weight:700}
-  .day .dd{font-size:12.5px;color:var(--sub)}
   .due{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--sub)}
   .due b{color:var(--ink)}
   .warn{background:var(--accent-soft);border:1px solid rgba(255,149,0,.25);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--orange)}
@@ -292,20 +279,20 @@
 <section class="panel active" id="p-home">
   <div class="grid g5" style="margin-bottom:14px">
     <div class="card kpi"><div class="label">累计打卡</div>
-      <div class="num" data-sp-bindable="database" data-sp-database-id="db:daily_log" id="kpiDays">—</div>
+      <div class="num" id="kpiDays">—</div>
       <div class="foot">天</div></div>
     <div class="card kpi"><div class="label">累计刷题</div>
-      <div class="num" data-sp-bindable="database" data-sp-database-id="db:daily_log" id="kpiQ">—</div>
+      <div class="num" id="kpiQ">—</div>
       <div class="foot">题</div></div>
     <div class="card kpi"><div class="label">题库覆盖率</div>
       <div class="num" id="kpiCov">—</div>
       <div class="foot" id="kpiCovFoot">已练 0 / 0 题</div></div>
     <div class="card kpi"><div class="label">刷题正确率</div>
-      <div class="num" data-sp-bindable="database" data-sp-database-id="db:daily_log" id="kpiAcc">—</div>
+      <div class="num" id="kpiAcc">—</div>
       <div class="foot">建议 ≥ 85%</div></div>
     <div class="card kpi"><div class="label">最近模考 / 合格</div>
-      <div class="num" data-sp-bindable="database" data-sp-database-id="db:mock_exam" id="kpiMock">—</div>
-      <div class="foot" data-sp-bindable="database" data-sp-database-id="db:mock_exam" id="kpiMockFoot">共 0 次合格</div></div>
+      <div class="num" id="kpiMock">—</div>
+      <div class="foot" id="kpiMockFoot">共 0 次合格</div></div>
   </div>
 
   <div class="grid g2">
@@ -631,13 +618,14 @@
   function defaults(){
     var d=now(), did=getDeviceId();
     return {
-      answer_records:[], wrong_pool:[], checkins:[], mock_exams:[],
+      answer_records:[], wrong_pool:[], checkins:[], mock_exams:[], pending:[],
       learning_state:{},
       sync_meta:{id:1,schema_version:CFG.SCHEMA_VERSION,device_id:did,exported_at:null,created_at:d}
     };
   }
   function normalize(s){
     ['answer_records','wrong_pool','checkins','mock_exams'].forEach(function(k){ if(!Array.isArray(s[k])) s[k]=[]; });
+    if(!Array.isArray(s.pending)) s.pending=[];
     if(!s.learning_state || typeof s.learning_state!=='object' || Array.isArray(s.learning_state)) s.learning_state={};
     var d=defaults();
     if(!s.sync_meta || typeof s.sync_meta!=='object') s.sync_meta=d.sync_meta;
@@ -648,9 +636,23 @@
     try{ var s=JSON.parse(lsGet(CFG.STATE_KEY)); if(s && typeof s==='object') return normalize(s); }catch(e){}
     return initEmpty();
   }
+  var _storeFailShown=false;
   function saveState(s){
     try{ localStorage.setItem(CFG.STATE_KEY,JSON.stringify(s)); return true; }
-    catch(e){ return false; }
+    catch(e){
+      // 无痕模式/配额满时写盘失败必须让用户看见，否则刷新后数据全丢且无提示
+      if(!_storeFailShown){
+        _storeFailShown=true;
+        try{
+          var bar=document.createElement('div');
+          bar.id='storeFailBar';
+          bar.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#c0392b;color:#fff;padding:10px 14px;font-size:13px;line-height:1.5;text-align:center;box-shadow:0 -2px 10px rgba(0,0,0,.2)';
+          bar.textContent='本地存储不可用，数据无法保存。请退出无痕模式或清理浏览器存储，并先导出备份，以免丢失。';
+          (document.body||document.documentElement).appendChild(bar);
+        }catch(_){}
+      }
+      return false;
+    }
   }
   function findIdx(arr,entity,key){
     var pk=PK[entity];
@@ -907,6 +909,7 @@
           return !stateHasKey(st,e.entity,e.key);
         });
         if(st) saveState(st);
+        persistPending();
         _backoff=1;
         if(Sync._ls) { getBanks().forEach(function(b){ setLearning({last_sync_at:now()},b.id); }); }
         setStatus('synced',{at:now()});
@@ -928,6 +931,7 @@
       if(res.status===401){ handle401(); return null; }
       if(!res.ok || !res.json || !res.json.ok) throw new Error('pull failed');
       var st=mergeAll(res.json.data,Sync.pending);
+      st.pending=Sync.pending.slice();
       saveState(st);
       setStatus('synced',{at:now()});
       if(Sync.pending.length) flush();
@@ -940,9 +944,15 @@
       return null;
     });
   }
+  // pending 随 state 一起落盘，避免离线事件在刷新后丢失
+  function persistPending(){
+    var s=getState();
+    s.pending=Sync.pending.slice();
+    saveState(s);
+  }
   function emit(entity,key,op,data){
     Sync.pending.push({entity:entity,key:key,op:op||'put',data:data});
-    saveState(getState());
+    persistPending();
     schedulePush();
   }
   function onAnswer(q,chosen,ok,mode,bankId){
@@ -953,7 +963,7 @@
       answered_at:t,duration_ms:null,device_id:did,created_at:t};
     upsert('answer_records',rec); emit('answer_records',rec.record_id,'put',rec);
     var wp=get('wrong_pool',qid)||{question_id:qid,bank_id:bankId,wrong_count:0,correct_streak:0,
-      added_at:t,extra:{category:q.chapter||q.mod||'',reason:''}};
+      added_at:t,extra:{category:q.chapter||q.module||'',reason:''}};
     if(ok) wp.correct_streak=num(wp.correct_streak)+1;
     else{
       wp.wrong_count=num(wp.wrong_count)+1; wp.last_wrong_at=t; wp.correct_streak=0;
@@ -1014,6 +1024,8 @@
   }
   function syncInit(){
     setStatus('init');
+    // 刷新/重开后恢复持久化的离线待推送事件，避免联网后被云端覆盖丢失
+    try{ var saved=getState(); if(Array.isArray(saved.pending)) Sync.pending=saved.pending.slice(); }catch(e){}
     bindRetry(function(){ _backoff=1; flush(); });
     if(typeof window!=='undefined'){
       window.addEventListener('online',function(){ flush(); });
@@ -1343,7 +1355,17 @@
   }
 
   function begin(mode){
-    if(meta.available===false || !BANK.length){ alert('题库待补充，暂不可练习。'); return false; }
+    if(meta.available===false){ alert('题库待补充，暂不可练习。'); return false; }
+    if(!BANK.length){ alert('题库加载失败，请刷新页面重试。'); return false; }
+    // 顺序练习刷完后从第一题重新开始，避免进度到末尾后无题可练
+    if(mode==='seq' && (num(st.seq)||0)>=BANK.length){
+      var ls0=App.Store.getLearning(activeBank)||{};
+      var cp0=Object.assign({},ls0.chapter_progress||{});
+      cp0.seq=0;
+      var saved0=App.Store.setLearning({chapter_progress:cp0},activeBank);
+      App.Sync.emit('learning_state',activeBank,'put',saved0);
+      st.seq=0; updateSeq();
+    }
     var s=buildSession(mode);
     if(!s.list.length){ alert(mode==='wrong' ? '错题本里暂时没有需要重做的题目，先练几组吧。' : '该模式下没有题目。'); return false; }
     cur=s;
@@ -1523,8 +1545,14 @@
 
   function renderBankStatus(){
     var pending=$('bankPending');
-    if(!meta.available || !BANK.length){
+    if(!meta.available){
       setTxt('bankStatus','题库待补充，暂不可练习。');
+      if(pending) pending.hidden=false;
+      var start=$('startDrill'); if(start) start.disabled=true;
+      return;
+    }
+    if(!BANK.length){
+      setTxt('bankStatus','题库加载失败，请刷新页面重试。');
       if(pending) pending.hidden=false;
       var start=$('startDrill'); if(start) start.disabled=true;
       return;
@@ -1582,8 +1610,7 @@
 (function(){
   "use strict";
   var App = window.App;
-  // ============ 本地 state 由 App.Store 托管；IDS 仅保留给既有 data-sp-* 标记 ============
-  var IDS = { log:'db:daily_log', mock:'db:mock_exam', wrong:'db:wrong_book' };
+  // ============ 本地 state 由 App.Store 托管 ============
   var state = { log:[], mock:[], wrong:[] };
   var CATS = ['法规','操作','设备','传播','天线','计算','其他'];
   var STATUSES = ['未掌握','巩固中','已掌握'];
@@ -1594,11 +1621,6 @@
   function setTxt(id, val){
     var el = document.getElementById(id);
     if (el) el.textContent = val == null ? '' : String(val);
-  }
-  function mark(el, tableId){
-    if (!el) return;
-    el.setAttribute('data-sp-bindable','database');
-    el.setAttribute('data-sp-database-id',tableId);
   }
   function el(tag, cls, text){
     var n = document.createElement(tag);
@@ -1754,18 +1776,16 @@
       var it = el('div','item'), hd = el('div','hd');
       var left = el('div');
       var ttl = el('div','ttl', dateStr(r['日期'])+' · '+r['周次']);
-      mark(ttl, IDS.log);
       left.appendChild(ttl);
       var meta = el('div','meta', (r['学习分钟']||0)+' 分钟 · 刷题 '+(r['刷题数']||0)+' · 正确 '+(r['正确数']||0));
-      mark(meta, IDS.log);
       left.appendChild(meta);
       hd.appendChild(left);
       var del = el('button','del','删除');
       del.onclick = function(){ removeRec('log', r._id); };
       hd.appendChild(del);
       it.appendChild(hd);
-      if (r['知识点']){ var p1=el('div','note','知识点：'+r['知识点']); mark(p1,IDS.log); it.appendChild(p1); }
-      if (r['备注']){ var p2=el('div','note','备注：'+r['备注']); mark(p2,IDS.log); it.appendChild(p2); }
+      if (r['知识点']){ var p1=el('div','note','知识点：'+r['知识点']); it.appendChild(p1); }
+      if (r['备注']){ var p2=el('div','note','备注：'+r['备注']); it.appendChild(p2); }
       box.appendChild(it);
     });
   }
@@ -1780,15 +1800,12 @@
       var it = el('div','item'), hd = el('div','hd');
       var left = el('div');
       var ttl = el('div','ttl', dateStr(r['日期'])+' · '+r['套卷']);
-      mark(ttl, IDS.mock);
       left.appendChild(ttl);
       var meta = el('div','meta','单选 '+(r['单选正确']||0)+'/'+snapSingle+' · 多选 '+(r['多选正确']||0)+'/'+snapMulti);
-      mark(meta, IDS.mock);
       left.appendChild(meta);
       hd.appendChild(left);
       var right = el('div');
       var pill = el('span','pill '+(pass?'ok':'bad'), total+' 分 · '+(pass?'合格':'未合格'));
-      mark(pill, IDS.mock);
       right.appendChild(pill);
       var del = el('button','del','删除');
       del.style.marginLeft='10px';
@@ -1796,7 +1813,7 @@
       right.appendChild(del);
       hd.appendChild(right);
       it.appendChild(hd);
-      if (r['备注']){ var p=el('div','note','备注：'+r['备注']); mark(p,IDS.mock); it.appendChild(p); }
+      if (r['备注']){ var p=el('div','note','备注：'+r['备注']); it.appendChild(p); }
       box.appendChild(it);
     });
   }
@@ -1812,11 +1829,9 @@
       var it = el('div','item'), hd = el('div','hd');
       var left = el('div'), q = r['题目'];
       var ttl = el('div','ttl', r['题目知识点'] || (q ? q.question.slice(0,48) : '未关联原题'));
-      mark(ttl, IDS.wrong);
       left.appendChild(ttl);
       var meta = el('div','meta', dateStr(r['日期'])+' · '+(r['分类']||'未分类')+
         ' · 错 '+r['错题次数']+' 次'+(q ? (' · 题号 '+q.id) : ''));
-      mark(meta, IDS.wrong);
       left.appendChild(meta);
       hd.appendChild(left);
       var right = el('div');
@@ -1852,7 +1867,7 @@
         var ex = (H && H.of(q)) ? H.card(q, null) : null;
         if (ex) it.appendChild(ex);
       }
-      if (r['错因']){ var p=el('div','note','错因/结论：'+r['错因']); mark(p,IDS.wrong); it.appendChild(p); }
+      if (r['错因']){ var p=el('div','note','错因/结论：'+r['错因']); it.appendChild(p); }
       box.appendChild(it);
     });
   }
