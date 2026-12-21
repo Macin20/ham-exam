@@ -31,6 +31,12 @@ def parse(cat):
     chap_re = re.compile(r"\[P\]([\d.]+)")
     q_re = re.compile(r"\[Q\](.*?)(?=\[T\])", re.S)
     ans_re = re.compile(r"\[T\]([A-D]+)")
+    f_re = re.compile(r"\s*\[F\]\s*([A-Za-z0-9_]+\.jpg)\s*", re.I)
+
+    def strip_f(s):
+        # [F] 是配图文件名，与标记所在字段无关，统一抽到 image
+        m = f_re.search(s)
+        return (m.group(1) if m else None), f_re.sub('', s).strip()
 
     questions, bad = [], []
     for b in blocks:
@@ -49,18 +55,25 @@ def parse(cat):
             "C": oc.group(1).strip() if oc else "",
             "D": od.group(1).strip() if od else "",
         }
+        image, stem = strip_f(mq.group(1).strip())
+        for k in opts:
+            oimg, opts[k] = strip_f(opts[k])
+            image = image or oimg
         if not all(opts.values()):
             bad.append(("缺选项", b[:120]))
             continue
         answer = mt.group(1)
-        questions.append({
+        q = {
             "id": mi.group(1),
             "chapter": mchap.group(1) if mchap else "",
             "type": "多选" if len(answer) > 1 else "单选",
-            "question": mq.group(1).strip(),
+            "question": stem,
             "options": opts,
             "answer": answer,
-        })
+        }
+        if image:
+            q["image"] = image
+        questions.append(q)
 
     ids = [q["id"] for q in questions]
     dups = len(ids) - len(set(ids))

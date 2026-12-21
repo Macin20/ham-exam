@@ -128,6 +128,8 @@
   .timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px;color:var(--ink);letter-spacing:.5px}
   .timer.warn{color:var(--red)}
   .qstem{font-size:19px;font-weight:700;line-height:1.6;margin:10px 0 18px;color:var(--ink);letter-spacing:-.2px}
+  .qimg{display:block;max-width:100%;max-height:260px;width:auto;height:auto;margin:0 0 14px;
+    border:1px solid var(--line);border-radius:10px;object-fit:contain}
   .qmeta{font-size:12px;color:var(--sub);margin-bottom:10px}
   .tag{display:inline-block;background:var(--fill);border-radius:6px;padding:3px 8px;margin-right:6px;font-size:11.5px}
   .tag.multi{background:rgba(255,149,0,.15);color:var(--orange)}
@@ -386,6 +388,7 @@
     </div>
     <div class="qmeta" id="qMeta"></div>
     <div class="qstem" id="qStem"></div>
+    <div id="qImage"></div>
     <div id="qOpts"></div>
     <div id="qFeedback"></div>
     <div class="quiz-actions">
@@ -1249,6 +1252,15 @@
   }
   function $(id){ return document.getElementById(id); }
   function setTxt(id,v){ var e=$(id); if(e) e.textContent = v==null?'':String(v); }
+  // 图片缺失时移除节点，避免破图占位；配图是题库静态文件，统一从 img/ 读取
+  function questionImage(q){
+    if(!q || !q.image) return null;
+    var img=document.createElement('img');
+    img.className='qimg'; img.alt='题目配图'; img.loading='lazy';
+    img.onerror=function(){ if(img.parentNode) img.parentNode.removeChild(img); };
+    img.src='img/'+encodeURIComponent(q.image);
+    return img;
+  }
   function byId(id){ for(var i=0;i<BANK.length;i++){ if(BANK[i].qid===id || BANK[i].id===id) return BANK[i]; } return null; }
 
   // ---------- 逐题讲解：字母按本轮打乱顺序映射，避免与界面选项错位 ----------
@@ -1337,6 +1349,8 @@
     var t2=document.createElement('span'); t2.className='tag'; t2.textContent='题号 '+q.id; meta.appendChild(t2);
     var t3=document.createElement('span'); t3.className='tag'; t3.textContent='知识点 '+q.chapter+' '+(MOD[q.chapter.charAt(0)]||''); meta.appendChild(t3);
     setTxt('qStem', q.question);
+    var qi=$('qImage'); qi.textContent='';
+    var qimg=questionImage(q); if(qimg) qi.appendChild(qimg);
     cur.order = shuffle(LETTERS.slice());
     var box=$('qOpts'); box.textContent='';
     cur.order.forEach(function(origKey,idx){
@@ -1455,6 +1469,7 @@
         var q=byId(r.id); if(!q) return;
         var row=document.createElement('div'); row.className='review-row';
         var s1=document.createElement('div'); s1.textContent='【'+q.id+'】'+q.question; row.appendChild(s1);
+        var qimg=questionImage(q); if(qimg) row.appendChild(qimg);
         var s2=document.createElement('div'); s2.className='hint'; s2.textContent='你的答案 '+(r.chosenDisplay||r.chosen)+' '+(r.chosenText||'')+'　正确 '+(r.answerDisplay||r.answer)+' '+(r.answerText||'')+'　知识点 '+q.chapter; row.appendChild(s2);
         var ex=explCard(q, r.order); if(ex) row.appendChild(ex);
         rl.appendChild(row);
@@ -1565,6 +1580,15 @@
     if (cls) n.className = cls;
     if (text != null) n.textContent = String(text);
     return n;
+  }
+  // 图片缺失时移除节点，避免破图占位；配图是题库静态文件，统一从 img/ 读取
+  function questionImage(q){
+    if (!q || !q.image) return null;
+    var img = el('img','qimg');
+    img.alt = '题目配图'; img.loading = 'lazy';
+    img.onerror = function(){ if (img.parentNode) img.parentNode.removeChild(img); };
+    img.src = 'img/'+encodeURIComponent(q.image);
+    return img;
   }
   function dateStr(v){
     if (!v) return '';
@@ -1778,6 +1802,7 @@
       if (q){
         var card = el('div','qcard');
         card.appendChild(el('div','qq', q.question));
+        var qimg = questionImage(q); if (qimg) card.appendChild(qimg);
         var ans = String(q.answer||''), chosen = r['错选']||'';
         ['A','B','C','D'].forEach(function(k){
           if (!q.options || !q.options[k]) return;
@@ -1968,6 +1993,7 @@
       pv.textContent=''; pv.hidden=false;
       if (!q){ pv.textContent='题库中找不到题号 '+v+'（可留空，手动记录）'; return; }
       pv.appendChild(el('div','qq','【'+q.id+'】'+q.question));
+      var qimg = questionImage(q); if (qimg) pv.appendChild(qimg);
       pv.appendChild(el('div','qa','标准答案：'+q.answer));
       if (!wf.elements.topic.value) wf.elements.topic.value = q.question.slice(0,40);
     });

@@ -8,7 +8,7 @@
 
 | 目录 | 用途 | 改动是否触发部署 |
 | - | - | - |
-| `deploy/` | **Cloudflare Pages 发布目录**，7 个文件 | ✅ 是 |
+| `deploy/` | **Cloudflare Pages 发布目录**，7 个文件 + `img/`（53 张题目配图） | ✅ 是 |
 | `docs/` | 需求 / 设计 / 技术 / 验收 / 部署文档 | ❌ 否 |
 | `tools/` | 题库解析脚本（PDF → JSON） | ❌ 否 |
 | `source-pdf/` | CRAC 官方题库 PDF 原件 | ❌ 否 |
@@ -18,6 +18,7 @@
 - `banks.js` — 题库元数据（题量、规格、是否可用）。**加新题库必须先改这里**
 - `bank-a.js` / `bank-b.js` / `bank-c.js` — 三套题库数据
 - `explanations-b.js` — B 类 1143 题逐题讲解（来源 WTFPL 开源数据，按题号对齐）
+- `img/` — 53 张题库附图（`LKxxxx.jpg`），由题目的 `image` 字段引用
 - `_worker.js` — Pages Advanced Mode Worker（API + D1 读写 + 口令校验）
 
 ## 题库来源与规格

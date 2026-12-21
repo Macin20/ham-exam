@@ -30,6 +30,12 @@ qid_re = re.compile(r"\[I\]([A-Z]+\d*-\d+)")
 chap_re = re.compile(r"\[P\]([\d.]+)")
 q_re = re.compile(r"\[Q\](.*?)(?=\[T\])")
 ans_re = re.compile(r"\[T\]([A-D]+)")
+f_re = re.compile(r"\s*\[F\]\s*([A-Za-z0-9_]+\.jpg)\s*", re.I)
+
+def strip_f(s):
+    # [F] 是配图文件名，与标记所在字段无关，统一抽到 image
+    m = f_re.search(s)
+    return (m.group(1) if m else None), f_re.sub('', s).strip()
 
 def extract_opt(block, cur, nxt):
     m = re.search(r"\[%s\](.*?)(?=%s)" % (cur, nxt), block)
@@ -60,19 +66,26 @@ for b in blocks:
         "C": oc.group(1).strip() if oc else "",
         "D": od.group(1).strip() if od else "",
     }
+    image, stem = strip_f(mq.group(1).strip())
+    for k in opts:
+        oimg, opts[k] = strip_f(opts[k])
+        image = image or oimg
     if not all(opts.values()):
         bad.append("缺选项: " + b[:160])
         continue
     answer = mt.group(1)
     qtype = "多选" if len(answer) > 1 else "单选"
-    questions.append({
+    q = {
         "id": iid,
         "chapter": chap,
         "type": qtype,
-        "question": mq.group(1).strip(),
+        "question": stem,
         "options": opts,
         "answer": answer,
-    })
+    }
+    if image:
+        q["image"] = image
+    questions.append(q)
 
 print("题目块总数:", len(blocks))
 print("成功解析:", len(questions))
