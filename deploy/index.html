@@ -108,6 +108,8 @@
   .due b{color:var(--ink)}
   .warn{background:var(--accent-soft);border:1px solid rgba(255,149,0,.25);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--orange)}
   .footer-note{font-size:12px;color:var(--sub);text-align:center;margin-top:22px;line-height:1.8}
+  .footer-note a{color:var(--blue);text-decoration:none;font-weight:600}
+  .footer-note a:hover{text-decoration:underline}
 
   /* 刷题模块 */
   .drill-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -170,6 +172,12 @@
   .sync-bar .pill{padding:2px 9px;font-size:11px}
   .sync-bar .sync-time{margin-left:auto;font-variant-numeric:tabular-nums}
   .sync-retry{border:0;background:none;color:var(--red);font-weight:700;cursor:pointer;font-size:13px;padding:0}
+  /* 同步条移入蓝色头部：半透明底 + 高对比状态点 */
+  header.top .sync-bar{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff}
+  header.top .sync-bar .pill.ok{background:rgba(48,209,88,.9);color:#fff}
+  header.top .sync-bar .pill.mid{background:rgba(255,159,10,.9);color:#fff}
+  header.top .sync-bar .pill.bad{background:rgba(255,69,58,.9);color:#fff}
+  header.top .sync-retry{color:#fff;text-decoration:underline}
   .dm-block .sec-title{font-size:14px}
 
   /* iPhone / 窄屏：底部 Tab Bar + 安全区 */
@@ -225,22 +233,14 @@
 <header class="top">
   <div class="kicker">CRAC 2025 版题库 · 备考工作台</div>
   <h1>业余无线电台操作证书 · 备考工作台</h1>
-  <p class="subtitle">官方题库 · 随时刷题 · 错题自动归集</p>
-  <div class="chips" id="headerChips">
-    <span class="chip">题量 <b id="chipQty">—</b>（单选 <span id="chipSingle">—</span> + 多选 <span id="chipMulti">—</span>）</span>
-    <span class="chip">时限 <b id="chipDuration">—</b> 分钟</span>
-    <span class="chip">合格 <b id="chipPass">—</b></span>
-    <span class="chip">题库 <b id="chipTotal">—</b></span>
+  <!--ANCHOR:SYNCBAR-->
+  <div id="syncBar" class="sync-bar">
+    <span id="syncPill" class="pill mid">●</span>
+    <span id="syncText">正在准备数据…</span>
+    <span id="syncTime" class="sync-time"></span>
+    <button id="syncRetry" class="sync-retry" hidden>重试</button>
   </div>
 </header>
-
-<!--ANCHOR:SYNCBAR-->
-<div id="syncBar" class="sync-bar">
-  <span id="syncPill" class="pill mid">●</span>
-  <span id="syncText">正在准备数据…</span>
-  <span id="syncTime" class="sync-time"></span>
-  <button id="syncRetry" class="sync-retry" hidden>重试</button>
-</div>
 
 <div id="bootErr" class="err" hidden></div>
 
@@ -257,7 +257,7 @@
   <div class="grid g4" style="margin-bottom:14px">
     <div class="card kpi"><div class="label">累计打卡</div>
       <div class="num" data-sp-bindable="database" data-sp-database-id="db:daily_log" id="kpiDays">—</div>
-      <div class="foot">目标 56 天</div></div>
+      <div class="foot">天</div></div>
     <div class="card kpi"><div class="label">累计刷题</div>
       <div class="num" data-sp-bindable="database" data-sp-database-id="db:daily_log" id="kpiQ">—</div>
       <div class="foot">题</div></div>
@@ -490,7 +490,7 @@
 
 <div class="footer-note">
   题库原文以 CRAC 官网 2025 年版为准 · 报考与考试安排以当地无线电管理机构当期通知为准<br>
-  本工作台不提供押题或答案传递，仅用于个人复习与进度管理。
+  本程序由 <a href="https://macin.org" target="_blank" rel="noopener">macin.org</a> 提供，<a href="https://macin.org" target="_blank" rel="noopener">BG8LIH</a>
 </div>
 </div>
 
@@ -1125,15 +1125,6 @@
   function toggleHidden(id,hide){ var e=$(id); if(e) e.hidden=!!hide; }
   function renderSpec(){
     var id=getActiveBank(), meta=getBankMeta(id)||{}, spec=meta.exam||null;
-    var banks=getBanks();
-    var total=meta.total||0;
-    // header chips
-    setText('chipQty', spec?spec.question_count:'—');
-    setText('chipSingle', spec?spec.single:'—');
-    setText('chipMulti', spec?spec.multi:'—');
-    setText('chipDuration', spec?spec.duration_min:'—');
-    setText('chipPass', spec?('答对 '+spec.pass_score+' 题'):'—');
-    setText('chipTotal', total?(total+' 题'):'—');
     // 通关判定线
     setText('gate1Pass', spec?spec.pass_score:'—');
     // 模式卡与多选铁律：multi===0（含规格缺失）时隐藏
@@ -1330,6 +1321,23 @@
     bar.style.width=(total?Math.round(done/total*100):0)+'%';
   }
 
+  // 顺序练习：每答一题就按该题在题库中的索引写回进度，中途退出也不丢
+  function syncSeq(q){
+    if(cur.mode!=='seq') return;
+    var idx = BANK.indexOf(q);
+    if(idx < 0) return;
+    var ls = App.Store.getLearning(activeBank)||{};
+    var cp = Object.assign({}, ls.chapter_progress||{});
+    var oldSeq = Number(cp.seq)||0;
+    var nextSeq = Math.min(BANK.length, Math.max(oldSeq, idx+1));
+    if(nextSeq === oldSeq) return;
+    cp.seq = nextSeq;
+    var saved = App.Store.setLearning({chapter_progress: cp}, activeBank);
+    App.Sync.emit('learning_state', activeBank, 'put', saved);
+    st.seq = nextSeq;
+    updateSeq();
+  }
+
   function submitAnswer(){
     var q=cur.list[cur.pos];
     if(!picked.length){ alert('请先选择答案'); return; }
@@ -1359,6 +1367,7 @@
 
     // 判定不变：进度/错题库交给 App.Sync 统一落库与异步推送；限定 ID 由 onAnswer 内部统一生成
     App.Sync.onAnswer(q, chosenOriginal.join(''), ok, cur.mode, activeBank);
+    syncSeq(q); // 顺序模式逐题写回进度
     st.wrong = deriveWrong(); // 刷新本地镜像，wrong 模式取最新错题库
 
     drawDots();
@@ -1412,16 +1421,7 @@
                 multi:cur.list.filter(function(q){return q.type==='多选';}).length}
       });
     }
-    if(cur.mode==='seq'){
-      // 顺序进度写回当前题库 learning_state.chapter_progress，并推送以保持云端一致
-      var ls = App.Store.getLearning(activeBank)||{};
-      var cp = Object.assign({}, ls.chapter_progress||{});
-      cp.seq = Math.min(BANK.length, (cp.seq||0)+cur.list.length);
-      var next = App.Store.setLearning({chapter_progress: cp}, activeBank);
-      App.Sync.emit('learning_state', activeBank, 'put', next);
-      st.seq = cp.seq;
-      updateSeq();
-    }
+    // 顺序进度已在每题提交时逐题写回（syncSeq），此处不再整组累加，避免重复计数
   }
 
   function updateSeq(){ setTxt('seqProgress','顺序练习进度：'+(st.seq||0)+' / '+BANK.length+' 题'); }
@@ -1548,12 +1548,14 @@
   }
 
   function renderStats(){
-    var logs = state.log, mocks = state.mock;
+    var mocks = state.mock;
     var passScore = curSpec() ? curSpec().pass_score : 0;
     // 累计打卡天数直读当前题库 learning_state 行（onCheckin 已对每个题库行重算）
     setTxt('kpiDays', (App.Store.getLearning(activeBank)||{}).checkin_total_days || 0);
-    var qty=0, cor=0;
-    logs.forEach(function(r){ qty += Number(r['刷题数'])||0; cor += Number(r['正确数'])||0; });
+    // 刷题量/正确率按真实答题记录统计并按题库隔离；打卡记录只服务于打卡页
+    var recs = App.Store.list('answer_records', activeBank);
+    var qty = recs.length;
+    var cor = recs.filter(function(r){ return Number(r.is_correct)===1; }).length;
     setTxt('kpiQ', qty);
     var acc = qty>0 ? Math.round(cor/qty*100) : 0;
     setTxt('kpiAcc', qty>0 ? acc+'%' : '—');
@@ -1947,6 +1949,8 @@
     function go(name){
       btns.forEach(function(b){ b.classList.toggle('active', b.dataset.tab===name); });
       document.querySelectorAll('.panel').forEach(function(p){ p.classList.toggle('active', p.id==='p-'+name); });
+      // 切回首页时重算 KPI，保证刚刷完的题立刻反映到统计
+      if(name==='home') loadAll();
       window.scrollTo({top:0,behavior:'smooth'});
     }
     btns.forEach(function(b){ b.onclick=function(){ go(b.dataset.tab); }; });
