@@ -41,6 +41,14 @@
   .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);
     border-radius:999px;padding:5px 12px;font-size:12.5px}
   .chip b{font-size:14px}
+  /* 题库切换：蓝框内 iOS 风格分段控件 */
+  .bank-seg{display:inline-flex;align-items:center;gap:2px;position:relative;z-index:1;
+    margin-top:14px;padding:3px;border-radius:10px;background:rgba(255,255,255,.2)}
+  .bank-seg button{border:0;background:transparent;color:rgba(255,255,255,.88);
+    font-size:13px;font-weight:700;letter-spacing:.2px;padding:6px 20px;border-radius:8px;
+    cursor:pointer;transition:background .18s,color .18s,box-shadow .18s}
+  .bank-seg button.active{background:#fff;color:#0056cc;
+    box-shadow:0 1px 3px rgba(0,0,0,.16),0 1px 1px rgba(0,0,0,.06)}
   nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
   nav.tabs button{border:1px solid var(--line);background:var(--card);color:var(--sub);
     padding:9px 16px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;
@@ -53,6 +61,7 @@
   @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
   .grid{display:grid;gap:14px}
   .g4{grid-template-columns:repeat(4,1fr)}
+  .g5{grid-template-columns:repeat(5,1fr)}
   .g2{grid-template-columns:repeat(2,1fr)}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
   .kpi .label{font-size:12.5px;color:var(--sub);font-weight:600}
@@ -195,7 +204,7 @@
     h1{font-size:23px}
     header.top{padding:18px 16px 16px}
     header.top .sync-bar{max-width:42%;font-size:11px}
-    .g4{grid-template-columns:1fr 1fr}
+    .g4,.g5{grid-template-columns:1fr 1fr}
     .g2{grid-template-columns:1fr}
     .field{min-width:100%}
     nav.tabs{
@@ -214,7 +223,7 @@
   }
   @media(max-width:380px){
     .drill-modes{grid-template-columns:1fr}
-    .g4{grid-template-columns:1fr 1fr}
+    .g4,.g5{grid-template-columns:1fr 1fr}
     .chip{font-size:11.5px}
   }
   @media(prefers-color-scheme:dark){
@@ -252,6 +261,11 @@
       <button id="syncRetry" class="sync-retry" hidden>重试</button>
     </div>
   </div>
+  <div class="bank-seg" id="bankSeg" role="group" aria-label="选择题库">
+    <button type="button" data-bank="A">A 类</button>
+    <button type="button" data-bank="B" class="active">B 类</button>
+    <button type="button" data-bank="C">C 类</button>
+  </div>
 </header>
 
 <div id="bootErr" class="err" hidden></div>
@@ -266,13 +280,16 @@
 
 <!-- 总览 -->
 <section class="panel active" id="p-home">
-  <div class="grid g4" style="margin-bottom:14px">
+  <div class="grid g5" style="margin-bottom:14px">
     <div class="card kpi"><div class="label">累计打卡</div>
       <div class="num" data-sp-bindable="database" data-sp-database-id="db:daily_log" id="kpiDays">—</div>
       <div class="foot">天</div></div>
     <div class="card kpi"><div class="label">累计刷题</div>
       <div class="num" data-sp-bindable="database" data-sp-database-id="db:daily_log" id="kpiQ">—</div>
       <div class="foot">题</div></div>
+    <div class="card kpi"><div class="label">题库覆盖率</div>
+      <div class="num" id="kpiCov">—</div>
+      <div class="foot" id="kpiCovFoot">已练 0 / 0 题</div></div>
     <div class="card kpi"><div class="label">刷题正确率</div>
       <div class="num" data-sp-bindable="database" data-sp-database-id="db:daily_log" id="kpiAcc">—</div>
       <div class="foot">建议 ≥ 85%</div></div>
@@ -342,12 +359,6 @@
 <!-- 刷题练习 -->
 <section class="panel" id="p-drill">
   <div class="card" id="drillHome">
-    <div class="row" style="margin-bottom:12px">
-      <div class="field" style="max-width:220px"><label for="bankSel">选择题库</label>
-        <select id="bankSel"></select></div>
-      <div class="field" style="flex:2;min-width:180px"><label>&nbsp;</label>
-        <span class="hint" id="bankSelHint" style="margin:0">切换题库后练习进度与错题按题库隔离。</span></div>
-    </div>
     <h2 class="sec-title" id="drillTitle">刷题练习 · 官方题库</h2>
     <p class="hint" style="margin-top:-6px">
       题干、选项、答案均来自官方题库原文，未改动一字。
@@ -1164,6 +1175,14 @@
       ('总分 = 单选 + 多选，≥ '+(spec?spec.pass_score:0)+' 判为合格。') :
       '该题库待补充，暂不可登记模考');
   }
+  // 蓝框内 A/B/C 分段控件：唯一高亮入口，避免与本地偏好不同步
+  function syncBankSeg(id){
+    var seg=document.getElementById('bankSeg');
+    if(!seg) return;
+    seg.querySelectorAll('button[data-bank]').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-bank')===id);
+    });
+  }
   var Bank={
     active:getActiveBank,
     meta:getBankMeta,
@@ -1171,7 +1190,7 @@
     select:function(id){
       if(id!=='A'&&id!=='B'&&id!=='C') return;
       lsSet(CFG.BANK_KEY,id);
-      var sel=$('bankSel'); if(sel) sel.value=id;
+      syncBankSeg(id);
       renderSpec();
       if(typeof window!=='undefined' && window.dispatchEvent){
         try{ window.dispatchEvent(new CustomEvent('hamexam:bankchange',{detail:id})); }catch(e){}
@@ -1179,17 +1198,13 @@
     },
     render:renderSpec,
     init:function(){
-      var sel=$('bankSel');
-      if(sel){
-        sel.textContent='';
-        getBanks().forEach(function(b){
-          var o=document.createElement('option');
-          o.value=b.id; o.textContent=b.name+(b.available?'':'（待补充）');
-          sel.appendChild(o);
+      var seg=document.getElementById('bankSeg');
+      if(seg){
+        seg.querySelectorAll('button[data-bank]').forEach(function(b){
+          b.onclick=function(){ Bank.select(b.getAttribute('data-bank')); };
         });
-        sel.value=getActiveBank();
-        sel.onchange=function(){ Bank.select(sel.value); };
       }
+      syncBankSeg(getActiveBank());
       renderSpec();
       return getActiveBank();
     }
@@ -1636,6 +1651,14 @@
     var qty = recs.length;
     var cor = recs.filter(function(r){ return Number(r.is_correct)===1; }).length;
     setTxt('kpiQ', qty);
+    // 题库覆盖率：同一题只要做过 1 次即计入，按 question_id 去重，上限 100%
+    var seen = Object.create(null);
+    recs.forEach(function(r){ if(r.question_id) seen[r.question_id]=1; });
+    var covered = Object.keys(seen).length;
+    var total = (App.Util.bankMeta(activeBank)||{}).total || 0;
+    var cov = total ? Math.min(100, Math.round(covered/total*100)) : 0;
+    setTxt('kpiCov', total ? cov+'%' : '—');
+    setTxt('kpiCovFoot', '已练 '+covered+' / '+total+' 题');
     var acc = qty>0 ? Math.round(cor/qty*100) : 0;
     setTxt('kpiAcc', qty>0 ? acc+'%' : '—');
     var latest = mocks.length ? mocks[0] : null;
