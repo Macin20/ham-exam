@@ -389,7 +389,6 @@
       </div>
       <div style="text-align:right">
         <div class="timer" id="quizTimer" hidden></div>
-        <button class="btn ghost" id="quitQuiz" style="margin-top:6px">退出练习</button>
       </div>
     </div>
     <div class="qmeta" id="qMeta"></div>
@@ -397,10 +396,10 @@
     <div id="qImage"></div>
     <div id="qOpts"></div>
     <div id="qFeedback"></div>
-    <div class="quiz-actions">
+    <div class="quiz-actions" style="justify-content:space-between">
       <button class="btn primary" id="submitAnswer">提交答案</button>
       <button class="btn primary" id="nextQuestion" hidden>下一题</button>
-      <span class="hint" style="margin:0" id="answerHint">多选题必须与标准答案完全一致才算对，少选、多选均不得分。</span>
+      <button class="btn ghost" id="quitQuiz">退出练习</button>
     </div>
   </div>
 
@@ -1411,7 +1410,6 @@
     });
     $('qFeedback').textContent='';
     $('submitAnswer').hidden=false; $('nextQuestion').hidden=true;
-    setTxt('answerHint', q.type==='多选' ? '多选题：必须与标准答案完全一致才算对，少选、多选均不得分。' : '单选题：选一个答案。');
     drawDots();
   }
 
