@@ -1358,7 +1358,7 @@
     if(meta.available===false){ alert('题库待补充，暂不可练习。'); return false; }
     if(!BANK.length){ alert('题库加载失败，请刷新页面重试。'); return false; }
     // 顺序练习刷完后从第一题重新开始，避免进度到末尾后无题可练
-    if(mode==='seq' && (num(st.seq)||0)>=BANK.length){
+    if(mode==='seq' && (Number(st.seq)||0)>=BANK.length){
       var ls0=App.Store.getLearning(activeBank)||{};
       var cp0=Object.assign({},ls0.chapter_progress||{});
       cp0.seq=0;
