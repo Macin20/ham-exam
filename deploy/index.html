@@ -1590,6 +1590,20 @@
     $('quitQuiz').onclick=function(){ if(timer){clearInterval(timer);timer=null;} $('quizCard').hidden=true; $('drillHome').hidden=false; };
     $('againDrill').onclick=function(){ $('resultCard').hidden=true; begin(cur.mode); };
     $('backDrillHome').onclick=function(){ $('resultCard').hidden=true; $('drillHome').hidden=false; };
+    // 键盘快捷键：A-D 选选项，Enter 提交/下一题；拦截默认行为避免按钮聚焦时重复触发
+    document.addEventListener('keydown',function(e){
+      if(e.ctrlKey || e.altKey || e.metaKey || $('quizCard').hidden || !cur) return;
+      var t=e.target, tag=t && t.tagName;
+      if(tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT' || (t && t.isContentEditable)) return;
+      var k=(e.key||'').toUpperCase();
+      if(k==='A'||k==='B'||k==='C'||k==='D'){
+        if(!$('submitAnswer').hidden){ e.preventDefault(); pick(k); }
+      } else if(e.key==='Enter'){
+        e.preventDefault();
+        if(!$('submitAnswer').hidden) submitAnswer();
+        else if(!$('nextQuestion').hidden) nextQuestion();
+      }
+    });
     if(typeof window!=='undefined' && window.addEventListener){
       window.addEventListener('hamexam:bankchange',function(e){ if(e && e.detail) switchBank(e.detail); });
       // 错题本「开始刷错题」：先刷新错题库镜像，再进入重做模式
