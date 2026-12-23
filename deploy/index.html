@@ -1397,7 +1397,9 @@
     setTxt('qStem', q.question);
     var qi=$('qImage'); qi.textContent='';
     var qimg=questionImage(q); if(qimg) qi.appendChild(qimg);
-    cur.order = shuffle(LETTERS.slice());
+    // 回看已答题时沿用当时的选项顺序，保证反馈与讲解的字母映射一致
+    var done=cur.results[cur.pos];
+    cur.order = done ? done.order.slice() : shuffle(LETTERS.slice());
     var box=$('qOpts'); box.textContent='';
     cur.order.forEach(function(origKey,idx){
       var display=LETTERS[idx];
@@ -1408,17 +1410,20 @@
       (function(d){ row.onclick=function(){ pick(d); }; })(display);
       box.appendChild(row);
     });
-    $('qFeedback').textContent='';
-    $('submitAnswer').hidden=false; $('nextQuestion').hidden=true;
+    if(done) renderResult(q);
+    else {
+      $('qFeedback').textContent='';
+      $('submitAnswer').hidden=false; $('nextQuestion').hidden=true;
+    }
     drawDots();
   }
 
   function pick(display){
     var q=cur.list[cur.pos];
-    if(q.type==='多选'){
-      var i=picked.indexOf(display);
-      if(i>=0){ picked.splice(i,1); } else { picked.push(display); }
-    } else picked=[display];
+    var i=picked.indexOf(display);
+    if(i>=0) picked.splice(i,1);
+    else if(q.type==='多选') picked.push(display);
+    else picked=[display];
     var els=$('qOpts').children;
     for(var i=0;i<els.length;i++){
       els[i].classList.toggle('picked', picked.indexOf(LETTERS[i])>=0);
@@ -1462,34 +1467,44 @@
       chosenDisplay:chosenDisplay, answerDisplay:answerDisplay, chosenText:chosenText, answerText:answerText,
       order:cur.order.slice()};
 
-    var els=$('qOpts').children;
-    for(var i=0;i<els.length;i++){
-      var origKey=cur.order[i], display=LETTERS[i], el=els[i];
-      el.classList.remove('picked'); el.style.cursor='default';
-      if(q.answer.indexOf(origKey)>=0) el.classList.add('right');
-      else if(picked.indexOf(display)>=0) el.classList.add('wrong');
-    }
-    var fb=$('qFeedback'); fb.textContent='';
-    var box=document.createElement('div'); box.className='feedback '+(ok?'ok':'no');
-    var b=document.createElement('b'); b.textContent= ok?'✓ 答对了':'✗ 答错了'; box.appendChild(b);
-    var p=document.createElement('div'); p.style.marginTop='4px';
-    p.textContent='你的答案：'+chosenDisplay+' '+chosenText+'　｜　标准答案：'+answerDisplay+' '+answerText+'　｜　知识点 '+q.chapter+' '+(MOD[q.chapter.charAt(0)]||'');
-    box.appendChild(p);
-    var ex=explCard(q, cur.order); if(ex) box.appendChild(ex);
-    fb.appendChild(box);
-
     // 判定不变：进度/错题库交给 App.Sync 统一落库与异步推送；限定 ID 由 onAnswer 内部统一生成
     App.Sync.onAnswer(q, chosenOriginal.join(''), ok, cur.mode, activeBank);
     syncSeq(q); // 顺序模式逐题写回进度
     st.wrong = deriveWrong(); // 刷新本地镜像，wrong 模式取最新错题库
 
     drawDots();
+    renderResult(q);
+  }
+
+  // 提交后与回看已答题共用同一套结果渲染，避免重复计分与两套高亮逻辑
+  function renderResult(q){
+    var r=cur.results[cur.pos];
+    if(!r) return;
+    var els=$('qOpts').children;
+    for(var i=0;i<els.length;i++){
+      var origKey=cur.order[i], display=LETTERS[i], el=els[i];
+      el.classList.remove('picked'); el.style.cursor='default';
+      if(q.answer.indexOf(origKey)>=0) el.classList.add('right');
+      else if(r.chosenDisplay.indexOf(display)>=0) el.classList.add('wrong');
+    }
+    var fb=$('qFeedback'); fb.textContent='';
+    var box=document.createElement('div'); box.className='feedback '+(r.ok?'ok':'no');
+    var b=document.createElement('b'); b.textContent= r.ok?'✓ 答对了':'✗ 答错了'; box.appendChild(b);
+    var p=document.createElement('div'); p.style.marginTop='4px';
+    p.textContent='你的答案：'+r.chosenDisplay+' '+r.chosenText+'　｜　标准答案：'+r.answerDisplay+' '+r.answerText+'　｜　知识点 '+q.chapter+' '+(MOD[q.chapter.charAt(0)]||'');
+    box.appendChild(p);
+    var ex=explCard(q, cur.order); if(ex) box.appendChild(ex);
+    fb.appendChild(box);
     $('submitAnswer').hidden=true; $('nextQuestion').hidden=false;
     setTxt('nextQuestion', cur.pos===cur.list.length-1 ? '查看结果' : '下一题');
   }
 
   function nextQuestion(){
     if(cur.pos<cur.list.length-1){ cur.pos++; showQuestion(); } else finish();
+  }
+
+  function prevQuestion(){
+    if(cur.pos>0){ cur.pos--; showQuestion(); }
   }
 
   function finish(){
@@ -1590,7 +1605,7 @@
     $('quitQuiz').onclick=function(){ if(timer){clearInterval(timer);timer=null;} $('quizCard').hidden=true; $('drillHome').hidden=false; };
     $('againDrill').onclick=function(){ $('resultCard').hidden=true; begin(cur.mode); };
     $('backDrillHome').onclick=function(){ $('resultCard').hidden=true; $('drillHome').hidden=false; };
-    // 键盘快捷键：A-D 选选项，Enter 提交/下一题；拦截默认行为避免按钮聚焦时重复触发
+    // 键盘快捷键：A-D 选/取消选项，Enter 提交或下一题，↑/↓ 翻看上一题/下一题
     document.addEventListener('keydown',function(e){
       if(e.ctrlKey || e.altKey || e.metaKey || $('quizCard').hidden || !cur) return;
       var t=e.target, tag=t && t.tagName;
@@ -1602,6 +1617,10 @@
         e.preventDefault();
         if(!$('submitAnswer').hidden) submitAnswer();
         else if(!$('nextQuestion').hidden) nextQuestion();
+      } else if(e.key==='ArrowUp'){
+        if(cur.pos>0){ e.preventDefault(); prevQuestion(); }
+      } else if(e.key==='ArrowDown'){
+        if($('submitAnswer').hidden && !$('nextQuestion').hidden){ e.preventDefault(); nextQuestion(); }
       }
     });
     if(typeof window!=='undefined' && window.addEventListener){
