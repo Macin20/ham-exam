@@ -15,6 +15,7 @@
     --navy:#1c1c1e; --accent:#ff9500; --accent-soft:rgba(255,149,0,.12);
     --ok:#248a3d; --bad:#c0392b;
     --shade:rgba(0,0,0,.05); --shadow:0 1px 3px var(--shade),0 8px 24px var(--shade);
+    --cell:20px;
   }
   @media(prefers-color-scheme:dark){
     :root{
@@ -191,8 +192,36 @@
   header.top .sync-retry{color:#fff;text-decoration:underline}
   .dm-block .sec-title{font-size:14px}
 
+  /* 题目状态色块图 */
+  .map-stat{border:1px solid var(--line);border-radius:14px;padding:13px 14px;background:var(--card);cursor:pointer;transition:border-color .15s,background .15s}
+  .map-stat.sel{border-color:var(--blue);background:rgba(0,122,255,.08)}
+  .map-stat .ms-hd{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--sub)}
+  .map-stat .dot,.map-legend .dot{width:11px;height:11px;border-radius:3px;flex:0 0 11px;display:inline-block}
+  .dot.green{background:var(--green)}
+  .dot.orange{background:var(--orange)}
+  .dot.red{background:var(--red)}
+  .dot.gray{background:var(--fill);border:1px solid var(--line)}
+  .map-stat .ms-num{font-size:26px;font-weight:800;margin:4px 0 8px;line-height:1.1}
+  .map-stat .btn{width:100%;padding:7px 10px;font-size:13px}
+  .map-legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:12px;color:var(--sub)}
+  .map-legend span{display:inline-flex;align-items:center;gap:5px}
+  .map-block{margin-bottom:14px}
+  .map-block-hd{font-size:12px;font-weight:700;color:var(--sub);margin-bottom:6px;font-variant-numeric:tabular-nums}
+  .map-cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cell),1fr));gap:3px}
+  .map-cell{width:100%;aspect-ratio:1;padding:0;border:1px solid transparent;border-radius:3px;cursor:pointer;
+    background:var(--fill);transition:transform .12s,opacity .12s,box-shadow .12s}
+  .map-cell.gray{background:var(--fill);border-color:var(--line)}
+  .map-cell.green{background:var(--green)}
+  .map-cell.orange{background:var(--orange)}
+  .map-cell.red{background:var(--red)}
+  .map-cell.dim{opacity:.25}
+  .map-cell:hover{transform:scale(1.25);box-shadow:0 0 0 2px var(--ink);position:relative;z-index:1}
+  .map-cell:active{transform:scale(.92)}
+  .map-cell:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
   /* iPhone / 窄屏：底部 Tab Bar + 安全区 */
   @media(max-width:720px){
+    :root{--cell:14px}
     .wrap{padding:16px 14px calc(94px + env(safe-area-inset-bottom))}
     h1{font-size:23px}
     header.top{padding:18px 16px 16px}
@@ -204,19 +233,22 @@
     .field{min-width:100%}
     nav.tabs{
       position:fixed;left:0;right:0;bottom:0;z-index:500;margin:0;
-      padding:6px 6px calc(6px + env(safe-area-inset-bottom));
-      display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
+      padding:4px 4px calc(6px + env(safe-area-inset-bottom));
+      display:grid;grid-template-columns:repeat(6,1fr);gap:1px;
       background:rgba(255,255,255,.86);border-top:.5px solid var(--line);
       -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
     nav.tabs button{border:0;background:transparent;box-shadow:none;min-width:0;
       flex-direction:column;justify-content:center;gap:3px;padding:5px 2px;
-      border-radius:10px;font-size:10px;font-weight:600;line-height:1.2}
+      border-radius:10px;font-size:9.5px;font-weight:600;line-height:1.2}
     nav.tabs button.active{background:transparent;color:var(--blue)}
-    .tab-ico{display:block;width:23px;height:23px}
+    .tab-ico{display:block;width:21px;height:21px}
+    .map-cells{gap:2px}
+    .map-cell{border-radius:2px}
     .drill-modes{grid-template-columns:1fr 1fr}
     .qstem{font-size:19px}
   }
   @media(max-width:380px){
+    :root{--cell:12px}
     .drill-modes{grid-template-columns:1fr}
     .g4,.g5{grid-template-columns:1fr 1fr}
     .chip{font-size:11.5px}
@@ -270,6 +302,7 @@
 <nav class="tabs" role="tablist">
   <button class="active" data-tab="home"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.6 12 3l9 7.6"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-6h5v6"/></svg>总览</button>
   <button data-tab="drill"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>刷题</button>
+  <button data-tab="map"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>色块</button>
   <button data-tab="log"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 3v5M16 3v5M4 11h16"/></svg>打卡</button>
   <button data-tab="mock"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z"/><path d="M7 10v5c0 1.6 2.2 3 5 3s5-1.4 5-3v-5"/><path d="M21 7.5V14"/></svg>模考</button>
   <button data-tab="wrong"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4v-17Z"/></svg>错题</button>
@@ -414,6 +447,26 @@
       <button class="btn primary" id="againDrill">再练一组</button>
       <button class="btn ghost" id="backDrillHome">返回练习菜单</button>
     </div>
+  </div>
+</section>
+
+<!-- 题目状态色块图 -->
+<section class="panel" id="p-map">
+  <div class="card" style="margin-bottom:14px">
+    <h2 class="sec-title">题目状态色块图</h2>
+    <div class="due"><b id="mapCov">—</b> 覆盖率 · <span id="mapSub">已练 0 / 0 题</span></div>
+    <div class="grid g4" id="mapCards" style="margin-top:12px"></div>
+    <div class="map-legend" id="mapLegend" style="margin-top:12px">
+      <span><i class="dot green"></i>绿 · 末尾连对≥3</span>
+      <span><i class="dot orange"></i>橙 · 其余练过</span>
+      <span><i class="dot red"></i>红 · 练过从未答对</span>
+      <span><i class="dot gray"></i>灰 · 没练过</span>
+    </div>
+    <div class="hint" style="margin-top:6px">只认真实作答记录，错题本手动改状态不影响</div>
+  </div>
+  <div class="card">
+    <div id="mapEmpty" class="empty" hidden>该颜色暂无题目，点色卡取消筛选。</div>
+    <div id="mapGrid"></div>
   </div>
 </section>
 
@@ -1337,7 +1390,8 @@
   function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
   function norm(s){ return s.split('').sort().join(''); }
 
-  function buildSession(mode){
+  function buildSession(mode,opt){
+    opt=opt||{};
     var list=[];
     if(mode==='seq') list = BANK.slice(st.seq||0);
     else if(mode==='random'){ var n=parseInt($('randomN').value,10)||20; n=Math.max(1,Math.min(n,BANK.length)); list=shuffle(BANK).slice(0,n); }
@@ -1350,10 +1404,12 @@
     }
     else if(mode==='wrong') list = (st.wrong||[]).map(byId).filter(Boolean);
     else if(mode==='multi') list = (spec && spec.multi===0) ? [] : shuffle(BANK.filter(function(q){return q.type==='多选';})).slice(0,30);
+    else if(mode==='map-single') list = [byId(opt.qid)].filter(Boolean);
+    else if(mode==='map-batch') list = window.HamMap.listOf(opt.color);
     return {mode:mode, list:list, pos:0, results:[], order:[]};
   }
 
-  function begin(mode){
+  function begin(mode,opt){
     if(meta.available===false){ alert('题库待补充，暂不可练习。'); return false; }
     if(!BANK.length){ alert('题库加载失败，请刷新页面重试。'); return false; }
     // 顺序练习刷完后从第一题重新开始，避免进度到末尾后无题可练
@@ -1365,9 +1421,11 @@
       App.Sync.emit('learning_state',activeBank,'put',saved0);
       st.seq=0; updateSeq();
     }
-    var s=buildSession(mode);
+    var s=buildSession(mode,opt);
     if(!s.list.length){ alert(mode==='wrong' ? '错题本里暂时没有需要重做的题目，先练几组吧。' : '该模式下没有题目。'); return false; }
     cur=s;
+    cur.opt=opt||{};
+    cur.origin=(mode.indexOf('map-')===0?'map':'drill');
     $('drillHome').hidden=true; $('resultCard').hidden=true; $('quizCard').hidden=false;
     if(mode==='exam'){
       cur.startedAt = App.Util.now();
@@ -1469,6 +1527,7 @@
 
     // 判定不变：进度/错题库交给 App.Sync 统一落库与异步推送；限定 ID 由 onAnswer 内部统一生成
     App.Sync.onAnswer(q, chosenOriginal.join(''), ok, cur.mode, activeBank);
+    window.HamMap.markDirty();
     syncSeq(q); // 顺序模式逐题写回进度
     st.wrong = deriveWrong(); // 刷新本地镜像，wrong 模式取最新错题库
 
@@ -1496,10 +1555,11 @@
     var ex=explCard(q, cur.order); if(ex) box.appendChild(ex);
     fb.appendChild(box);
     $('submitAnswer').hidden=true; $('nextQuestion').hidden=false;
-    setTxt('nextQuestion', cur.pos===cur.list.length-1 ? '查看结果' : '下一题');
+    setTxt('nextQuestion', cur.mode==='map-single' ? '返回色块图' : (cur.pos===cur.list.length-1 ? '查看结果' : '下一题'));
   }
 
   function nextQuestion(){
+    if(cur.mode==='map-single'){ window.HamMap.back(); return; }
     if(cur.pos<cur.list.length-1){ cur.pos++; showQuestion(); } else finish();
   }
 
@@ -1509,6 +1569,7 @@
 
   function finish(){
     if(timer){ clearInterval(timer); timer=null; }
+    setTxt('backDrillHome', cur.origin==='map' ? '返回色块图' : '返回练习菜单');
     var total=cur.results.length, okc=cur.results.filter(function(r){return r.ok;}).length;
     $('quizCard').hidden=true; $('resultCard').hidden=false;
     setTxt('resultLabel', cur.mode==='exam'?'模拟考试得分':'本组正确数');
@@ -1602,9 +1663,16 @@
     $('startDrill').onclick=function(){ var m=document.querySelector('.mode.sel'); begin(m?m.dataset.mode:'seq'); };
     $('submitAnswer').onclick=submitAnswer;
     $('nextQuestion').onclick=nextQuestion;
-    $('quitQuiz').onclick=function(){ if(timer){clearInterval(timer);timer=null;} $('quizCard').hidden=true; $('drillHome').hidden=false; };
-    $('againDrill').onclick=function(){ $('resultCard').hidden=true; begin(cur.mode); };
-    $('backDrillHome').onclick=function(){ $('resultCard').hidden=true; $('drillHome').hidden=false; };
+    $('quitQuiz').onclick=function(){
+      if(timer){clearInterval(timer);timer=null;}
+      $('quizCard').hidden=true; $('drillHome').hidden=false;
+      if(cur && cur.origin==='map') window.HamMap.back();
+    };
+    $('againDrill').onclick=function(){ $('resultCard').hidden=true; begin(cur.mode,cur.opt); };
+    $('backDrillHome').onclick=function(){
+      $('resultCard').hidden=true; $('drillHome').hidden=false;
+      if(cur && cur.origin==='map') window.HamMap.back();
+    };
     // 键盘快捷键：A-D 选/取消选项，Enter 提交或下一题，↑/↓ 翻看上一题/下一题
     document.addEventListener('keydown',function(e){
       if(e.ctrlKey || e.altKey || e.metaKey || $('quizCard').hidden || !cur) return;
@@ -1630,7 +1698,7 @@
         var d=(e && e.detail)||{};
         if(!d.mode) return;
         st.wrong=deriveWrong(activeBank);
-        begin(d.mode);
+        begin(d.mode,d);
       });
     }
   }
@@ -2114,6 +2182,7 @@
       document.querySelectorAll('.panel').forEach(function(p){ p.classList.toggle('active', p.id==='p-'+name); });
       // 切回首页时重算 KPI，保证刚刷完的题立刻反映到统计
       if(name==='home') loadAll();
+      if(name==='map' && window.HamMap) window.HamMap.render();
       window.scrollTo({top:0,behavior:'smooth'});
     }
     btns.forEach(function(b){ b.onclick=function(){ go(b.dataset.tab); }; });
@@ -2141,6 +2210,211 @@
     App.Sync.onStatusChange(loadAll);
     loadAll();
   });
+})();
+
+/* ============ U04 题目状态色块图（独立 IIFE，仅用 window.App / window.HAM_QUESTION_BANK） ============ */
+(function(){
+  "use strict";
+  var App = window.App;
+  var ORDER = ['green','orange','red','gray'];
+  var LABEL = {
+    green:{c:'绿',n:'末尾连对≥3'}, orange:{c:'橙',n:'其余练过'},
+    red:{c:'红',n:'练过从未答对'}, gray:{c:'灰',n:'没练过'}
+  };
+  var filterColor=null, dirty=true, builtBank=null, cells=[], data=null, savedScrollY=0;
+
+  function $(id){ return document.getElementById(id); }
+  function setText(id,v){ var e=$(id); if(e) e.textContent=v==null?'':String(v); }
+
+  // 三键升序：同毫秒记录用 record_id 定序，连对判定依赖真实作答先后
+  function sortRecs(recs){
+    return (recs||[]).slice().sort(function(a,b){
+      var t1=String(a.answered_at||a.created_at||''), t2=String(b.answered_at||b.created_at||'');
+      if(t1!==t2) return t1<t2?-1:1;
+      var c1=String(a.created_at||''), c2=String(b.created_at||'');
+      if(c1!==c2) return c1<c2?-1:1;
+      var r1=String(a.record_id||''), r2=String(b.record_id||'');
+      return r1<r2?-1:(r1>r2?1:0);
+    });
+  }
+
+  function derive(bankId, bankArr, recs){
+    bankArr=bankArr||[];
+    if(!recs) recs=App.Store.list('answer_records',bankId);
+    var byKey=Object.create(null), bare=Object.create(null), i, q, key;
+    for(i=0;i<bankArr.length;i++){
+      q=bankArr[i];
+      key=q.qid||App.Util.qualify(bankId,q.id);
+      byKey[key]=key;
+      if(q.id!=null) bare[String(q.id)]=key;
+    }
+    var info=Object.create(null);
+    sortRecs(recs).forEach(function(r){
+      var rid=r.question_id==null?'':String(r.question_id);
+      // 记录缺前缀时仅在当前题库内回退裸 id，绝不跨库匹配
+      var k=byKey[rid] || (rid.indexOf(':')<0 ? bare[rid] : '');
+      if(!k) return;
+      var d=info[k]||(info[k]={correctCount:0,total:0,lastStreak:0,lastDate:''});
+      d.total++;
+      if(Number(r.is_correct)===1){ d.correctCount++; d.lastStreak++; }
+      else d.lastStreak=0;
+      d.lastDate=String(r.answered_at||r.created_at||'').slice(0,10);
+    });
+    var statuses=[], counts={gray:0,green:0,orange:0,red:0}, byColor={gray:[],green:[],orange:[],red:[]};
+    for(i=0;i<bankArr.length;i++){
+      q=bankArr[i];
+      key=q.qid||App.Util.qualify(bankId,q.id);
+      var d=info[key], color;
+      if(!d) color='gray';
+      else if(d.lastStreak>=3) color='green';
+      else if(d.correctCount===0) color='red';
+      else color='orange';
+      statuses.push(color); counts[color]++; byColor[color].push(q);
+    }
+    return {statuses:statuses,counts:counts,byColor:byColor,info:info};
+  }
+
+  function currentBank(){
+    var id=App.Util.activeBank();
+    return {id:id,arr:(window.HAM_QUESTION_BANK||{})[id]||[]};
+  }
+  function listOf(color){
+    var b=currentBank();
+    return derive(b.id,b.arr).byColor[color]||[];
+  }
+
+  function cellText(q,color,info,bankId){
+    var key=q.qid||App.Util.qualify(bankId,q.id), st=info[key], c=LABEL[color];
+    return color==='gray'
+      ? '题号 '+q.id+' / '+c.c+' · '+c.n+' / 未作答 / 点击查看'
+      : '题号 '+q.id+' / '+c.c+' · '+c.n+' / 末尾连对 '+st.lastStreak+' 次 · 累计作答 '+st.total+' 次 / 最近 '+st.lastDate+' / 点击查看';
+  }
+
+  function rebuildGrid(bankId,arr,d){
+    var box=$('mapGrid'); box.textContent='';
+    cells=[];
+    for(var start=0;start<arr.length;start+=100){
+      var end=Math.min(start+100,arr.length);
+      var block=document.createElement('div'); block.className='map-block';
+      var hd=document.createElement('div'); hd.className='map-block-hd'; hd.textContent=(start+1)+'–'+end;
+      var wrap=document.createElement('div'); wrap.className='map-cells';
+      block.appendChild(hd); block.appendChild(wrap); box.appendChild(block);
+      for(var i=start;i<end;i++){
+        var q=arr[i], color=d.statuses[i], b=document.createElement('button');
+        b.type='button'; b.className='map-cell '+color;
+        b.dataset.qid=q.qid||App.Util.qualify(bankId,q.id);
+        var txt=cellText(q,color,d.info,bankId);
+        b.title=txt; b.setAttribute('aria-label',txt);
+        wrap.appendChild(b); cells.push(b);
+      }
+    }
+    builtBank=bankId;
+  }
+
+  function updateCells(bankId,arr,d){
+    for(var i=0;i<cells.length;i++){
+      var q=arr[i], color=d.statuses[i], b=cells[i], txt=cellText(q,color,d.info,bankId);
+      var cls='map-cell '+color;
+      if(b.className!==cls) b.className=cls;
+      if(b.title!==txt){ b.title=txt; b.setAttribute('aria-label',txt); }
+    }
+  }
+
+  function updateCards(counts){
+    ORDER.forEach(function(color){
+      var card=document.querySelector('#mapCards .map-stat[data-color="'+color+'"]');
+      if(!card) return;
+      card.querySelector('[data-role=num]').textContent=String(counts[color]);
+      var btn=card.querySelector('button');
+      if(btn) btn.disabled=counts[color]===0;
+    });
+  }
+
+  function applyFilter(){
+    ORDER.forEach(function(color){
+      var card=document.querySelector('#mapCards .map-stat[data-color="'+color+'"]');
+      if(card) card.classList.toggle('sel',filterColor===color);
+    });
+    for(var i=0;i<cells.length;i++){
+      cells[i].classList.toggle('dim',!!filterColor && !cells[i].classList.contains(filterColor));
+    }
+    var empty=$('mapEmpty');
+    if(empty) empty.hidden=!(filterColor && data && data.counts[filterColor]===0);
+  }
+
+  function render(){
+    var panel=$('p-map');
+    if(!panel || !panel.classList.contains('active') || !dirty) return;
+    dirty=false;
+    var b=currentBank(), arr=b.arr, bankId=b.id;
+    var d=derive(bankId,arr);
+    data=d;
+    var N=arr.length, practiced=N-d.counts.gray;
+    setText('mapCov',(N?Math.floor(practiced/N*100):0)+'%');
+    setText('mapSub','已练 '+practiced+' / '+N+' 题');
+    updateCards(d.counts);
+    if(builtBank!==bankId || cells.length!==N) rebuildGrid(bankId,arr,d);
+    else updateCells(bankId,arr,d);
+    applyFilter();
+  }
+
+  function markDirty(){ dirty=true; render(); }
+
+  function launch(detail){
+    var p=$('p-map');
+    if(p && p.classList.contains('active')) savedScrollY=window.scrollY||window.pageYOffset||0;
+    var t=document.querySelector('nav.tabs button[data-tab="drill"]');
+    if(t) t.click();
+    window.dispatchEvent(new CustomEvent('hamexam:drill',{detail:detail}));
+    var q=$('quizCard');
+    // begin 失败时回退色块页，避免停在空白 drillHome
+    if(q && q.hidden){
+      var m=document.querySelector('nav.tabs button[data-tab="map"]');
+      if(m) m.click();
+    }
+  }
+
+  function back(){
+    var tab=document.querySelector('nav.tabs button[data-tab="map"]');
+    if(tab) tab.click();
+    // rAF 二次恢复用于打断 go('map') 的 smooth 回顶，保住原滚动位置
+    function restore(){ window.scrollTo(0,savedScrollY); }
+    restore();
+    requestAnimationFrame(restore);
+  }
+
+  function initCards(){
+    var box=$('mapCards'); box.textContent='';
+    ORDER.forEach(function(color){
+      var c=LABEL[color], card=document.createElement('div');
+      card.className='map-stat'; card.dataset.color=color;
+      var hd=document.createElement('div'); hd.className='ms-hd';
+      var dot=document.createElement('span'); dot.className='dot '+color;
+      var nm=document.createElement('span'); nm.textContent=c.c+' · '+c.n;
+      hd.appendChild(dot); hd.appendChild(nm);
+      var num=document.createElement('div'); num.className='ms-num'; num.dataset.role='num'; num.textContent='0';
+      var btn=document.createElement('button'); btn.type='button'; btn.className='btn ghost'; btn.textContent='刷这组';
+      card.appendChild(hd); card.appendChild(num); card.appendChild(btn);
+      card.onclick=function(){ filterColor=(filterColor===color?null:color); applyFilter(); };
+      btn.onclick=function(e){ e.stopPropagation(); if(!btn.disabled) launch({mode:'map-batch',color:color}); };
+      box.appendChild(card);
+    });
+  }
+
+  function init(){
+    initCards();
+    $('mapGrid').addEventListener('click',function(e){
+      var cell=e.target && e.target.closest ? e.target.closest('.map-cell') : null;
+      if(cell) launch({mode:'map-single',qid:cell.dataset.qid});
+    });
+    App.Sync.onStatusChange(function(){ markDirty(); });
+    window.addEventListener('hamexam:bankchange',function(){
+      builtBank=null; filterColor=null; cells=[]; dirty=true; render();
+    });
+  }
+
+  window.HamMap={derive:derive,render:render,markDirty:markDirty,back:back,listOf:listOf};
+  init();
 })();
 </script>
 </body>
