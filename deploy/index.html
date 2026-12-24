@@ -396,7 +396,7 @@
     <div id="bankStatus" class="hint">题库加载中…</div>
     <div id="bankPending" class="warn" hidden>题库待补充，暂不可练习。</div>
     <div class="drill-modes" id="drillModes" style="margin-top:14px">
-      <div class="mode" data-mode="seq"><div class="mt">顺序练习</div><div class="md" id="modeSeqDesc">顺序练习进度：0 / 0 题</div></div>
+      <div class="mode" data-mode="seq"><div class="mt">顺序练习</div><div class="md" id="modeSeqDesc">顺序练习进度：已练 0 / 0 题</div></div>
       <div class="mode" data-mode="random"><div class="mt">随机练习</div><div class="md">每次抽 20 题，打乱顺序与选项</div></div>
       <div class="mode" data-mode="chapter"><div class="mt">按知识点</div><div class="md">只练某个大纲分类，逐个击破</div></div>
       <div class="mode" data-mode="exam"><div class="mt">模拟考试</div><div class="md" id="modeExamDesc">限时模考，按合格线判定</div></div>
@@ -1334,11 +1334,7 @@
     if(!App) return [];
     return App.Store.list('wrong_pool',bankId||activeBank).filter(function(r){ return r.status!=='已掌握'; }).map(function(r){ return r.question_id; });
   }
-  function load(){
-    var learning = (App ? App.Store.getLearning(activeBank) : null) || {};
-    var cp = learning.chapter_progress || {};
-    return {seq: cp.seq||0, wrong: deriveWrong()};
-  }
+  function load(){ return {wrong: deriveWrong()}; }
   function $(id){ return document.getElementById(id); }
   function setTxt(id,v){ var e=$(id); if(e) e.textContent = v==null?'':String(v); }
   // 图片缺失时移除节点，避免破图占位；配图是题库静态文件，统一从 img/ 读取
@@ -1393,7 +1389,11 @@
   function buildSession(mode,opt){
     opt=opt||{};
     var list=[];
-    if(mode==='seq') list = BANK.slice(st.seq||0);
+    if(mode==='seq'){
+      // 每次现算未练队列，顺序练习与色块图共用已练真源，避免重复练题
+      var done=window.HamMap.practicedSet(activeBank,BANK);
+      list = BANK.filter(function(q){ return !done.has(q.qid||App.Util.qualify(activeBank,q.id)); });
+    }
     else if(mode==='random'){ var n=parseInt($('randomN').value,10)||20; n=Math.max(1,Math.min(n,BANK.length)); list=shuffle(BANK).slice(0,n); }
     else if(mode==='chapter'){ var ch=$('chapterSel').value; list = ch ? BANK.filter(function(q){return q.chapter.charAt(0)===ch;}) : BANK.slice(); list=shuffle(list); }
     else if(mode==='exam'){
@@ -1412,17 +1412,13 @@
   function begin(mode,opt){
     if(meta.available===false){ alert('题库待补充，暂不可练习。'); return false; }
     if(!BANK.length){ alert('题库加载失败，请刷新页面重试。'); return false; }
-    // 顺序练习刷完后从第一题重新开始，避免进度到末尾后无题可练
-    if(mode==='seq' && (Number(st.seq)||0)>=BANK.length){
-      var ls0=App.Store.getLearning(activeBank)||{};
-      var cp0=Object.assign({},ls0.chapter_progress||{});
-      cp0.seq=0;
-      var saved0=App.Store.setLearning({chapter_progress:cp0},activeBank);
-      App.Sync.emit('learning_state',activeBank,'put',saved0);
-      st.seq=0; updateSeq();
-    }
     var s=buildSession(mode,opt);
-    if(!s.list.length){ alert(mode==='wrong' ? '错题本里暂时没有需要重做的题目，先练几组吧。' : '该模式下没有题目。'); return false; }
+    if(!s.list.length){
+      alert(mode==='seq'
+        ? '本题库 '+BANK.length+' 题已全部练过，顺序练习无剩余题目。\n替代路径：色块图按色筛选、错题重做、随机 / 按知识点 / 模拟考试。'
+        : (mode==='wrong' ? '错题本里暂时没有需要重做的题目，先练几组吧。' : '该模式下没有题目。'));
+      return false;
+    }
     cur=s;
     cur.opt=opt||{};
     cur.origin=(mode.indexOf('map-')===0?'map':'drill');
@@ -1494,23 +1490,6 @@
     bar.style.width=(total?Math.round(done/total*100):0)+'%';
   }
 
-  // 顺序练习：每答一题就按该题在题库中的索引写回进度，中途退出也不丢
-  function syncSeq(q){
-    if(cur.mode!=='seq') return;
-    var idx = BANK.indexOf(q);
-    if(idx < 0) return;
-    var ls = App.Store.getLearning(activeBank)||{};
-    var cp = Object.assign({}, ls.chapter_progress||{});
-    var oldSeq = Number(cp.seq)||0;
-    var nextSeq = Math.min(BANK.length, Math.max(oldSeq, idx+1));
-    if(nextSeq === oldSeq) return;
-    cp.seq = nextSeq;
-    var saved = App.Store.setLearning({chapter_progress: cp}, activeBank);
-    App.Sync.emit('learning_state', activeBank, 'put', saved);
-    st.seq = nextSeq;
-    updateSeq();
-  }
-
   function submitAnswer(){
     var q=cur.list[cur.pos];
     if(!picked.length){ alert('请先选择答案'); return; }
@@ -1528,8 +1507,8 @@
     // 判定不变：进度/错题库交给 App.Sync 统一落库与异步推送；限定 ID 由 onAnswer 内部统一生成
     App.Sync.onAnswer(q, chosenOriginal.join(''), ok, cur.mode, activeBank);
     window.HamMap.markDirty();
-    syncSeq(q); // 顺序模式逐题写回进度
     st.wrong = deriveWrong(); // 刷新本地镜像，wrong 模式取最新错题库
+    updateSeq();
 
     drawDots();
     renderResult(q);
@@ -1612,10 +1591,9 @@
                 multi:cur.list.filter(function(q){return q.type==='多选';}).length}
       });
     }
-    // 顺序进度已在每题提交时逐题写回（syncSeq），此处不再整组累加，避免重复计数
   }
 
-  function updateSeq(){ setTxt('modeSeqDesc','顺序练习进度：'+(st.seq||0)+' / '+BANK.length+' 题'); }
+  function updateSeq(){ setTxt('modeSeqDesc','顺序练习进度：已练 '+window.HamMap.practicedCount(activeBank,BANK)+' / '+BANK.length+' 题'); }
 
   function renderBankStatus(){
     var pending=$('bankPending');
@@ -1657,6 +1635,7 @@
     var o0=document.createElement('option'); o0.value=''; o0.textContent='全部分类'; sel.appendChild(o0);
     Object.keys(MOD).forEach(function(k){ var o=document.createElement('option'); o.value=k; o.textContent=k+' · '+MOD[k]; sel.appendChild(o); });
     updateSeq();
+    App.Sync.onStatusChange(function(){ updateSeq(); });
     Array.prototype.forEach.call(document.querySelectorAll('.mode'),function(m){
       m.onclick=function(){ Array.prototype.forEach.call(document.querySelectorAll('.mode'),function(x){x.classList.remove('sel');}); m.classList.add('sel'); };
     });
@@ -1666,11 +1645,13 @@
     $('quitQuiz').onclick=function(){
       if(timer){clearInterval(timer);timer=null;}
       $('quizCard').hidden=true; $('drillHome').hidden=false;
+      updateSeq();
       if(cur && cur.origin==='map') window.HamMap.back();
     };
-    $('againDrill').onclick=function(){ $('resultCard').hidden=true; begin(cur.mode,cur.opt); };
+    $('againDrill').onclick=function(){ $('resultCard').hidden=true; if(!begin(cur.mode,cur.opt)) $('drillHome').hidden=false; };
     $('backDrillHome').onclick=function(){
       $('resultCard').hidden=true; $('drillHome').hidden=false;
+      updateSeq();
       if(cur && cur.origin==='map') window.HamMap.back();
     };
     // 键盘快捷键：A-D 选/取消选项，Enter 提交或下一题，↑/↓ 翻看上一题/下一题
@@ -2413,7 +2394,14 @@
     });
   }
 
-  window.HamMap={derive:derive,render:render,markDirty:markDirty,back:back,listOf:listOf};
+  function practicedSet(bankId,bankArr,recs){
+    return new Set(Object.keys(derive(bankId,bankArr,recs).info));
+  }
+  function practicedCount(bankId,bankArr,recs){
+    bankArr=bankArr||[];
+    return bankArr.length - derive(bankId,bankArr,recs).counts.gray;
+  }
+  window.HamMap={derive:derive,render:render,markDirty:markDirty,back:back,listOf:listOf,practicedSet:practicedSet,practicedCount:practicedCount};
   init();
 })();
 </script>
